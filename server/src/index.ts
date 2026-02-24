@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import { configurePassport } from './config/passport';
 import cors from 'cors';
 import passport from 'passport';
+import { client, startClient } from './redis/client';
 
 configurePassport();
 
@@ -38,6 +39,11 @@ app.use("/api/post", postRoutes);
 
 const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, async () => {
-    console.log(`Server is listening on port ${PORT}`);
-});
+async function bootstrap() {
+    await startClient();
+    app.listen(PORT, () => {
+        console.log(`Server running on ${PORT}`);
+    });
+}
+
+bootstrap();

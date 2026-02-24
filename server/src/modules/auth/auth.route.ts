@@ -1,7 +1,8 @@
-import { Router } from 'express';
+import { Request, Router } from 'express';
 import { authController } from './auth.controller';
 import { upload } from '../../middleware/multer';
 import passport from "passport";
+import { rateLimiter } from '../../middleware/rateLimiter';
 
 
 
@@ -30,7 +31,13 @@ router.get(
 
 router.post('/resend-email-token/:tokenId', authController.resendEmailToken);
 
-router.post('/login', authController.loginUser);
+router.post('/login', rateLimiter({
+    maxRequests: 10,
+    windowInSeconds: 10 * 60 * 1000,
+    keyGenerator(req) {
+        return `login:user:${req.body.email}`
+    },
+}), authController.loginUser);
 
 router.get('/refresh', authController.verifyRefreshToken);
 

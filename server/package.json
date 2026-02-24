@@ -25,7 +25,8 @@
     "nodemailer": "^7.0.13",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
-    "pg": "^8.17.1"
+    "pg": "^8.17.1",
+    "redis": "^5.11.0"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
