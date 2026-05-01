@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import z from "zod";
 import { VerifyEmail } from "./verifyEmail";
-import { useSignup } from "../queries/useSignup";
 import logo from '../../../assets/logo.png';
 import google from '../../../assets/google.png';
 import show from '../../../assets/show.png';
@@ -12,6 +11,7 @@ import hide from '../../../assets/eye.png';
 import bg from '../../../assets/bg2.png';
 import { Camera, ArrowRight } from "lucide-react";
 import { EditorialPanel } from "./EditorialPanel";
+import { useSignup } from "../queries/useSignUp";
 
 
 const signupSchema = z.object({
