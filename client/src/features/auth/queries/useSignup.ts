@@ -1,11 +1,10 @@
-import { useMutation } from "@tanstack/react-query";
-import { signup } from "../apis/signup";
+import { useMutation } from "@tanstack/react-query"
+import { signup } from "../apis/signup"
 
-
-export function useSignup() {
+export const useSignup = () => {
     return useMutation({
         mutationFn: signup,
-        onError: (error) => {
+        onError: (error: any) => {
             console.error(error);
         }
     });

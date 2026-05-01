@@ -392,6 +392,7 @@ export const authController = {
     async handleLogout(req: Request, res: Response) {
         const { refresh_token } = req.cookies;
 
+
         if (!refresh_token) {
             return res.status(200).json({
                 success: true,

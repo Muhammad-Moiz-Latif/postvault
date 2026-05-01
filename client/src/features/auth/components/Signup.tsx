@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import z from "zod";
 import { VerifyEmail } from "./verifyEmail";
-import { useSignup } from "../queries/useSignup";
+import { useSignup } from "../queries/useSignUp";
 import logo from '../../../assets/logo.png';
 import google from '../../../assets/google.png';
 import show from '../../../assets/show.png';
