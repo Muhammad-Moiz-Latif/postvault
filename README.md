@@ -1,24 +1,73 @@
-# PostVault
+<div align="center">
 
-PostVault is a full-stack social publishing and community platform where users can create, discover, save, like, comment on, and follow authors. It combines a modern React frontend with a secure Express + PostgreSQL backend, making it a solid foundation for a social blogging app or content-driven network.
+# 📝 PostVault
 
-## Features
+### A full-stack social publishing platform — write, discover, and connect.
 
-- User authentication with email/password signup and login
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Express%205-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle%20ORM-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-lightgrey?style=flat-square)](#-license)
+
+</div>
+
+---
+
+## ✨ What is PostVault?
+
+PostVault is a social publishing and community platform where users can create, discover, save, like, comment on, and follow authors. It pairs a modern React frontend with a secure Express + PostgreSQL backend — a solid foundation for a social blogging app or content-driven network.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ✍️ Publishing
+- Draft and published post states
+- Rich content with tags, media, and author metadata
+- Personalized dashboard for managing your work
+
+</td>
+<td width="50%" valign="top">
+
+### 👥 Community
+- Like, comment, and save posts
+- Follow / unfollow authors
+- Discovery pages and tag-based browsing
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🔐 Authentication
+- Email/password signup and login
 - Email verification flow
-- Password reset and forgot-password support
-- Google OAuth login
-- Post creation with draft and published states
-- Rich post content with tags, media upload, and author metadata
-- Like, comment, and save post interactions
-- Follow/unfollow user profiles
-- Post discovery pages and tag-based browsing
-- Personalized user profile dashboard
-- Protected routes and JWT-based session handling
+- Password reset / forgot-password
+- Google OAuth sign-in
 
-## Tech Stack
+</td>
+<td width="50%" valign="top">
 
-### Frontend
+### 🛡️ Security
+- JWT access + refresh tokens
+- Secure cookie-based refresh handling
+- CORS restricted to trusted origins
+- Protected, route-level access control
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🧰 Tech Stack
+
+<table>
+<tr><th>Frontend</th><th>Backend</th></tr>
+<tr valign="top">
+<td>
+
 - React 19
 - Vite
 - TypeScript
@@ -26,30 +75,38 @@ PostVault is a full-stack social publishing and community platform where users c
 - React Query
 - React Router
 - Axios
-- Sonner for notifications
+- Sonner (notifications)
 
-### Backend
+</td>
+<td>
+
 - Node.js
 - Express 5
 - TypeScript
 - PostgreSQL
 - Drizzle ORM
 - JWT authentication
-- Passport.js with Google OAuth
-- Cloudinary for media uploads
-- Nodemailer for email delivery
+- Passport.js + Google OAuth
+- Cloudinary (media uploads)
+- Nodemailer (email delivery)
 
-## Project Structure
+</td>
+</tr>
+</table>
 
-```bash
+---
+
+## 📂 Project Structure
+
+```text
 PostVault/
-├── client/                 # React frontend
+├── client/                 React frontend
 │   ├── src/
 │   ├── public/
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── tailwind.config.js
-├── server/                 # Express backend
+├── server/                 Express backend
 │   ├── src/
 │   ├── drizzle/
 │   ├── package.json
@@ -57,32 +114,36 @@ PostVault/
 │   └── tsconfig.json
 ├── .gitignore
 ├── README.md
-└── package.json (optional at root if you choose to add workspace scripts)
+└── package.json            (optional — root workspace scripts)
 ```
 
-## Prerequisites
+---
 
-Before running the project, make sure you have:
+## ✅ Prerequisites
 
-- Node.js 18+ and npm
-- PostgreSQL database running
-- A Cloudinary account
-- A Gmail/SMTP account for email verification and password reset
-- A Google OAuth app configured for Google sign-in
+| Requirement | Notes |
+|---|---|
+| **Node.js** | 18+ and npm |
+| **PostgreSQL** | Running database instance |
+| **Cloudinary account** | For media uploads |
+| **Gmail / SMTP account** | For email verification & password reset |
+| **Google OAuth app** | For Google sign-in |
 
-## Environment Setup
+---
 
-### 1) Frontend Environment
+## ⚙️ Environment Setup
 
-Create a `.env` file inside the `client` folder:
+### 1 · Frontend
+
+Create `client/.env`:
 
 ```env
 VITE_BACKEND_URL=http://localhost:4000
 ```
 
-### 2) Backend Environment
+### 2 · Backend
 
-Create a `.env` file inside the `server` folder:
+Create `server/.env`:
 
 ```env
 PORT=4000
@@ -104,27 +165,27 @@ api_key=your_cloudinary_api_key
 api_secret=your_cloudinary_api_secret
 ```
 
-> Note: For production deployments, use secured environment variables and set `NODE_ENV=production` when needed.
+> ⚠️ For production deployments, use secured environment variables and set `NODE_ENV=production` when needed.
 
-## Installation
+---
 
-### Install frontend dependencies
+## 🚀 Installation
 
 ```bash
+# Frontend
 cd client
 npm install
-```
 
-### Install backend dependencies
-
-```bash
+# Backend
 cd server
 npm install
 ```
 
-## Database Setup
+---
 
-This project uses Drizzle ORM with PostgreSQL. After configuring `DATABASE_URL`, initialize the schema:
+## 🗄️ Database Setup
+
+This project uses **Drizzle ORM** with PostgreSQL. After configuring `DATABASE_URL`, initialize the schema:
 
 ```bash
 cd server
@@ -132,67 +193,64 @@ npx drizzle-kit generate
 npx drizzle-kit migrate
 ```
 
-If your workflow prefers pushing directly for local development, you can also use:
+For local development, you can push directly instead:
 
 ```bash
 npx drizzle-kit push
 ```
 
-## Running the App
+---
 
-### Start the backend
-
-```bash
-cd server
-npm run dev
-```
-
-### Start the frontend
+## ▶️ Running the App
 
 ```bash
-cd client
-npm run dev
+# terminal 1 — backend
+cd server && npm run dev
+
+# terminal 2 — frontend
+cd client && npm run dev
 ```
 
-The frontend usually runs at:
+| Service | URL |
+|---|---|
+| Frontend | `http://localhost:5173` |
+| Backend API | `http://localhost:4000` |
 
-- `http://localhost:5173`
+---
 
-The backend API usually runs at:
+## 📜 Available Scripts
 
-- `http://localhost:4000`
+<table>
+<tr><th colspan="2">Client</th></tr>
+<tr><td><code>npm run dev</code></td><td>Start the Vite dev server</td></tr>
+<tr><td><code>npm run build</code></td><td>Build production bundle</td></tr>
+<tr><td><code>npm run preview</code></td><td>Preview the built app</td></tr>
+<tr><td><code>npm run lint</code></td><td>Run ESLint</td></tr>
+</table>
 
-## Available Scripts
+<table>
+<tr><th colspan="2">Server</th></tr>
+<tr><td><code>npm run dev</code></td><td>Start backend in development mode</td></tr>
+<tr><td><code>npm run build</code></td><td>Compile TypeScript</td></tr>
+<tr><td><code>npm run start</code></td><td>Run the compiled server</td></tr>
+</table>
 
-### Client
+---
 
-```bash
-npm run dev      # start Vite dev server
-npm run build    # build production bundle
-npm run preview  # preview built app
-npm run lint     # run ESLint
-```
+## 🔌 API Overview
 
-### Server
+| Base Endpoint | Covers |
+|---|---|
+| `/api/auth` | Signup, login, logout, verification, Google OAuth, password reset |
+| `/api/user` | User profiles, followers, saved posts, user-related actions |
+| `/api/post` | Create, edit, delete, like, comment, and fetch posts |
 
-```bash
-npm run dev      # start backend in development mode
-npm run build    # compile TypeScript
-npm run start    # run compiled server
-```
+---
 
-## API Overview
-
-The backend exposes routes under the following base endpoints:
-
-- `/api/auth` — signup, login, logout, verification, Google OAuth, password reset
-- `/api/user` — user profiles, followers, saved posts, and user-related actions
-- `/api/post` — create, edit, delete, like, comment, and fetch posts
-
-## Core User Flows
+## 🧭 Core User Flows
 
 - Sign up and verify account email
-- Log in and receive JWT access token
+- Log in and receive a JWT access token
 - Create draft or published content
 - Publish and view posts on the home feed
 - Like and comment on content
@@ -200,47 +258,63 @@ The backend exposes routes under the following base endpoints:
 - Follow other creators and browse public profiles
 - Manage personal posts and settings from the dashboard
 
-## Security Notes
+---
+
+## 🔒 Security Notes
 
 - JWT-based access and refresh tokens are used for authenticated requests
 - Cookies are configured for secure refresh-token handling
 - CORS is restricted to trusted frontend origins
 - OAuth and password flows make use of environment-backed secrets
 
-## Deployment
+---
+
+## ☁️ Deployment
 
 This project is structured for easy deployment as two separate services:
 
-1. Frontend: deploy the `client` app to Vercel or Netlify
-2. Backend: deploy the `server` app to Render, Railway, or a VPS
+```text
+Frontend  →  Vercel / Netlify        (root directory: client)
+Backend   →  Render / Railway / VPS  (root directory: server)
+```
 
-Make sure to set all environment variables in the deployment environment and point the frontend to the deployed backend URL.
+Set all environment variables in the deployment environment and point the frontend to the deployed backend URL.
 
-## License
+---
 
-This project is licensed under the ISC license.
+## 🔭 Future Improvements
 
-## Future Improvements
+- [ ] Real-time notifications
+- [ ] Improved moderation and admin tools
+- [ ] Richer post editing experience
+- [ ] Advanced search and recommendations
+- [ ] Mobile-first UI refinements
 
-- real-time notifications
-- improved moderation and admin tools
-- richer post editing experience
-- advanced search and recommendations
-- mobile-first UI refinements
+---
 
-## Contributing
+## 🤝 Contributing
 
-Contributions are welcome. If you want to improve PostVault:
+Contributions are welcome! To improve PostVault:
 
 1. Fork the repository
 2. Create a feature branch
 3. Commit your changes
 4. Open a pull request
 
-## Contact
+---
 
-If you want to work on or extend this project, use the repository owner or your team’s preferred contact method.
+## 📄 License
+
+This project is licensed under the **ISC** license.
+
+## 📬 Contact
+
+If you want to work on or extend this project, use the repository owner or your team's preferred contact method.
+
+<div align="center">
 
 ---
 
-Built with passion for creators, communities, and expressive writing.
+Built with passion for creators, communities, and expressive writing. ✍️
+
+</div>
