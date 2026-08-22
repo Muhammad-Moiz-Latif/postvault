@@ -17,7 +17,7 @@ export const useAxiosInterceptors = () => {
                 return config;
             }, function (error) {
                 return Promise.reject(error);
-            }
+            }   
         );
 
         const responseInterceptor = privateApi.interceptors.response.use(

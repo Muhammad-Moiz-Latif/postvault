@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { verifyJWT } from '../../middleware/verifyJWT';
 import { postController } from './post.controllers';
 import { upload } from '../../middleware/multer';
-import { verify } from 'crypto';
 
 
 export const router = Router();

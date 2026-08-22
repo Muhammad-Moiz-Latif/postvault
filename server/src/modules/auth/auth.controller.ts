@@ -292,7 +292,7 @@ export const authController = {
             const { email, password } = req.body;
             const ACCESS_SECRET = process.env.access_secret!;
             const REFRESH_SECRET = process.env.refresh_secret!
-
+            
             if (!email || !password) {
                 return res.status(400).json({
                     success: false,
@@ -309,8 +309,14 @@ export const authController = {
                 });
             };
 
-            const verifyPassword = await bcrypt.compare(password, findUser.password!);
+            if (findUser && !findUser.password && findUser.authType === 'GOOGLE') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'This email is registered with Google. Please sign in with Google instead.'
+                })
+            };
 
+            const verifyPassword = await bcrypt.compare(password, findUser.password!);
             if (!verifyPassword) {
                 return res.status(400).json({
                     success: false,
@@ -406,6 +412,5 @@ export const authController = {
             message: "Refresh token deleted. Logged out successfully"
         });
     },
-
 
 };

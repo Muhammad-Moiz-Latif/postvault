@@ -12,15 +12,28 @@ configurePassport();
 
 const app = express();
 
+const allowedOrigins = [
+    process.env.FRONTEND_URL?.trim(),
+    'http://localhost:5173',
+    'https://v0-postvault.vercel.app'
+].filter((origin): origin is string => Boolean(origin));
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+        }
+
+        callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true
 }));
 
-//express middleware which parses incoming JSON data from req into json object and stored in req.body
+// express middleware which parses incoming JSON data from req into json object and stored in req.body
 app.use(express.json());
 
-//parses application/form-data only (converts string into js notation)
+// parses application/form-data only (converts string into js notation)
 app.use(express.urlencoded({ extended: true }));
 
 //middleware for cookies

@@ -4,6 +4,7 @@ import { postService } from './post.services';
 
 
 export const postController = {
+
     async createPost(req: Request, res: Response) {
         try {
             let { title, paragraph, tags, status } = req.body;
@@ -135,7 +136,6 @@ export const postController = {
             });
         };
     },
-
 
     async editPost(req: Request, res: Response) {
         try {
@@ -547,6 +547,5 @@ export const postController = {
             });
         };
     },
-
 
 };

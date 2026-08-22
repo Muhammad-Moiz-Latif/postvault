@@ -5,7 +5,6 @@ import { PostTable } from '../../db/schema/posts';
 import { CommentTable } from '../../db/schema/comments';
 import { likeCommentTable } from '../../db/schema/like.comment';
 import { likePostTable } from '../../db/schema/like.post';
-import { UserTable } from '../../db/schema/users';
 import { savedPostTable } from '../../db/schema/saved.posts';
 
 const db = drizzle(process.env.DATABASE_URL!);
@@ -13,6 +12,7 @@ const db = drizzle(process.env.DATABASE_URL!);
 
 
 export const postService = {
+
     async createPost(authorId: string, title: string, paragraph: string, tags: string[], imgURL: string | null, status: "DRAFT" | "PUBLISHED") {
         const posts = await db.insert(PostTable).values({
             authorId,
@@ -28,8 +28,6 @@ export const postService = {
 
         return post;
     },
-
-
 
     async updatePost(postId: string, authorId: string, title?: string, paragraph?: string, tags?: string[], imgURL?: string | null, status?: "DRAFT" | "PUBLISHED") {
 
@@ -415,6 +413,5 @@ export const postService = {
 
         return comment;
     },
-
 
 };

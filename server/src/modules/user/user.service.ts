@@ -1,13 +1,13 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { UserTable } from '../../db/schema/users';
 import { and, eq, sql } from 'drizzle-orm';
-import { PostTable } from '../../db/schema/posts';
 import { FollowUserTable } from '../../db/schema/follow.user';
 
 const db = drizzle(process.env.DATABASE_URL!);
 
 
 export const userService = {
+
     async verifyUser(id: string) {
         const users = await db.select().from(UserTable).where(eq(
             UserTable.id, id
@@ -299,4 +299,5 @@ export const userService = {
 
         return followings.rows;
     }
-}
+
+};
