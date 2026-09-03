@@ -5,11 +5,19 @@ import { useSidebar } from "../context/sidebarContext";
 
 export const MainLayout = () => {
     const { isOpen, setIsOpen } = useSidebar();
+
     return (
-        <div className="min-h-screen w-full">
+        <div className="min-h-screen w-full bg-background text-foreground">
             <SideBar isOpen={isOpen} setIsOpen={setIsOpen} />
             <Navbar isOpen={isOpen} />
-            <main className={`pt-16 z-0 ${isOpen ? "pl-60" : "pl-16"} transition-all ease-in-out`}>
+
+            <main
+                className={`
+                    min-h-screen pt-[72px]
+                    transition-[padding] duration-300 ease-out
+                    ${isOpen ? "pl-64" : "pl-[72px]"}
+                `}
+            >
                 <Outlet />
             </main>
         </div>

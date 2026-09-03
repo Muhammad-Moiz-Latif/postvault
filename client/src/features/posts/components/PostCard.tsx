@@ -21,9 +21,13 @@ interface PostType {
 const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    const diffInHours = Math.floor(
+        (now.getTime() - date.getTime()) / (1000 * 60 * 60)
+    );
+
     if (diffInHours < 1) return "Just now";
     if (diffInHours < 24) return `${diffInHours}h ago`;
+
     return date.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -32,7 +36,10 @@ const formatDate = (dateString: string) => {
 };
 
 const readingTime = (text: string) => {
-    return `${Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 200))} min read`;
+    return `${Math.max(
+        1,
+        Math.ceil(text.trim().split(/\s+/).length / 200)
+    )} min read`;
 };
 
 export const PostCard = ({ post }: { post: PostType; index?: number }) => {
@@ -47,76 +54,111 @@ export const PostCard = ({ post }: { post: PostType; index?: number }) => {
     return (
         <article
             onClick={() => navigate(`/app/${post.id}`)}
-            className="group cursor-pointer py-8 first:pt-0"
+            className="group relative cursor-pointer py-8 sm:py-9"
         >
-            {/* Author Row */}
-            <div onClick={handleAuthorClick} className="flex items-center gap-3 mb-4">
-                <img
-                    src={post.author.img}
-                    alt={post.author.username}
-                    className="size-6 rounded-full object-cover"
-                />
-                <div className="flex items-center gap-2 text-sm font-sans">
-                    <span className="font-medium text-foreground hover:underline">{post.author.username}</span>
-                    <span className="text-muted-foreground">·</span>
-                    <span className="text-muted-foreground">{formatDate(post.createdAt)}</span>
-                </div>
-            </div>
+            <div className="flex gap-5 sm:gap-7">
+                <div className="min-w-0 flex-1">
+                    {/* Author */}
+                    <div
+                        onClick={handleAuthorClick}
+                        className="mb-4 inline-flex items-center gap-2.5"
+                    >
+                        <img
+                            src={post.author.img}
+                            alt={post.author.username}
+                            className="size-7 rounded-full object-cover ring-1 ring-border/50 transition-transform duration-300 group-hover:scale-105"
+                        />
 
-            {/* Content */}
-            <div className="flex gap-6">
-                <div className="flex-1 min-w-0">
-                    <h2 className="font-serif text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-foreground mb-2 group-hover:text-primary transition-colors duration-200">
+                        <div className="flex items-center gap-2 text-[11px] font-sans">
+                            <span className="font-semibold text-foreground transition-colors hover:text-primary hover:underline">
+                                {post.author.username}
+                            </span>
+
+                            <span className="text-muted-foreground/35">·</span>
+
+                            <span className="text-muted-foreground">
+                                {formatDate(post.createdAt)}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Story */}
+                    <h2 className="max-w-2xl font-serif text-[1.35rem] font-semibold leading-[1.16] tracking-[-0.025em] text-foreground transition-colors duration-200 group-hover:text-primary sm:text-[1.55rem]">
                         {post.title}
                     </h2>
 
-                    <p className="text-muted-foreground text-[15px] leading-relaxed line-clamp-2 mb-5 font-sans">
+                    <p className="mt-2.5 max-w-2xl line-clamp-2 text-[14px] leading-6 text-muted-foreground sm:text-[15px]">
                         {post.paragraph}
                     </p>
 
-                    {/* Meta Row */}
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 flex-wrap">
+                    {/* Metadata + actions */}
+                    <div className="mt-5 flex items-center justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-2.5">
                             {post.tags?.slice(0, 2).map((tag) => (
-                                <span
+                                <button
                                     key={tag}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         navigate(`/app/tag/${tag}`);
                                     }}
-                                    className="px-3 py-1 rounded-full text-xs font-medium font-sans bg-sidebar-accent text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+                                    className="rounded-full bg-muted/70 px-2.5 py-1 text-[10px] font-medium text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary"
                                 >
-                                    {tag}
-                                </span>
+                                    #{tag}
+                                </button>
                             ))}
-                            <span className="text-xs text-muted-foreground font-sans">
+
+                            <span className="hidden text-[10px] text-muted-foreground/55 sm:inline">
                                 {readingTime(post.paragraph)}
                             </span>
                         </div>
 
-                        <div className="flex items-center gap-4 text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                                <Heart className="size-[15px]" strokeWidth={1.5} />
-                                <span className="text-xs font-sans">{post.likecount}</span>
+                        <div className="flex shrink-0 items-center gap-1 text-muted-foreground">
+                            <div className="flex items-center gap-1 px-1.5">
+                                <Heart
+                                    className="size-3.5 transition-colors group-hover:text-primary/70"
+                                    strokeWidth={1.6}
+                                />
+                                <span className="text-[10px] tabular-nums">
+                                    {post.likecount}
+                                </span>
                             </div>
-                            <div className="flex items-center gap-1">
-                                <MessageCircle className="size-[15px]" strokeWidth={1.5} />
-                                <span className="text-xs font-sans">{post.commentcount}</span>
+
+                            <div className="flex items-center gap-1 px-1.5">
+                                <MessageCircle
+                                    className="size-3.5"
+                                    strokeWidth={1.6}
+                                />
+                                <span className="text-[10px] tabular-nums">
+                                    {post.commentcount}
+                                </span>
                             </div>
+
                             <button
-                                onClick={(e) => { e.stopPropagation(); setIsBookmarked(!isBookmarked); }}
-                                className="p-1 rounded-full hover:bg-muted transition"
+                                aria-label="Bookmark story"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsBookmarked(!isBookmarked);
+                                }}
+                                className="ml-1 rounded-full p-1.5 transition-all hover:bg-muted hover:text-foreground"
                             >
                                 <Bookmark
-                                    className={`size-[15px] ${isBookmarked ? "fill-foreground" : ""}`}
-                                    strokeWidth={1.5}
+                                    className={`size-3.5 ${isBookmarked
+                                        ? "fill-current text-foreground"
+                                        : ""
+                                        }`}
+                                    strokeWidth={1.6}
                                 />
                             </button>
+
                             <button
+                                aria-label="More options"
                                 onClick={(e) => e.stopPropagation()}
-                                className="p-1 rounded-full hover:bg-muted transition"
+                                className="rounded-full p-1.5 transition-all hover:bg-muted hover:text-foreground"
                             >
-                                <MoreHorizontal className="size-[15px]" strokeWidth={1.5} />
+                                <MoreHorizontal
+                                    className="size-3.5"
+                                    strokeWidth={1.6}
+                                />
                             </button>
                         </div>
                     </div>
@@ -124,18 +166,18 @@ export const PostCard = ({ post }: { post: PostType; index?: number }) => {
 
                 {/* Thumbnail */}
                 {post.img && (
-                    <div className="hidden sm:block w-32 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0 mt-1">
+                    <div className="relative mt-1 hidden h-[104px] w-[140px] shrink-0 overflow-hidden rounded-xl bg-muted sm:block md:h-[112px] md:w-[152px]">
                         <img
                             src={post.img}
                             alt=""
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                         />
+
+                        <div className="pointer-events-none absolute inset-0 bg-black/[0.03] transition-colors group-hover:bg-transparent" />
                     </div>
                 )}
             </div>
 
-            {/* Divider */}
-            <div className="w-full h-px bg-border mt-8" />
         </article>
     );
 };

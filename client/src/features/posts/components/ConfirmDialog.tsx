@@ -2,40 +2,47 @@ export const ConfirmDialog = ({
   onSave,
   onCancel,
   onDiscard,
-  isPending
+  isPending,
 }: {
   onSave: () => void;
   onCancel: () => void;
   onDiscard: () => void;
-  isPending: boolean
+  isPending: boolean;
 }) => {
   return (
-    <div className="fixed inset-0 backdrop-blur-md bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
-        <h2 className="text-lg font-semibold mb-4">
-          Unsaved Changes
-        </h2>
-        <p className="text-gray-600 mb-6">
-          You have unsaved changes. Save as draft before leaving?
-        </p>
-        <div className="flex gap-3 justify-end">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-md">
+      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card p-6 sm:p-7 shadow-2xl">
+        <div className="mb-6">
+          <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-2">
+            Leaving the editor
+          </p>
+          <h2 className="font-serif text-2xl font-semibold text-foreground">
+            You have unfinished work.
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground font-sans">
+            Save your changes as a draft before leaving, or discard them permanently.
+          </p>
+        </div>
+
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded"
+            className="px-4 py-2.5 rounded-full text-xs font-semibold font-sans text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
-            Cancel
+            Keep writing
           </button>
           <button
             onClick={onDiscard}
-            className="px-4 py-2 text-red-600 hover:bg-red-50 rounded"
+            className="px-4 py-2.5 rounded-full text-xs font-semibold font-sans text-destructive hover:bg-destructive/8 transition-colors"
           >
             Discard
           </button>
           <button
             onClick={onSave}
-            className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded"
+            disabled={isPending}
+            className="px-4 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold font-sans hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
-            {isPending ? "Saving Draft..." : "Save Draft"}
+            {isPending ? "Saving draft..." : "Save draft"}
           </button>
         </div>
       </div>

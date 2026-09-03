@@ -1,14 +1,23 @@
-import { useParams } from "react-router";
-import { useDetailedPost } from "../queries/useDetailedPost"
+import { useParams, useNavigate } from "react-router";
+import { useDetailedPost } from "../queries/useDetailedPost";
 import { useReactToPost } from "../queries/useReactToPost";
 import { useState } from "react";
-import { Bookmark, Heart, MessageCircle, Share2, MoreHorizontal, Loader2, ArrowLeft } from "lucide-react";
+import {
+    Bookmark,
+    Heart,
+    MessageCircle,
+    Share2,
+    MoreHorizontal,
+    Loader2,
+    ArrowLeft,
+    Clock3,
+    Sparkles,
+} from "lucide-react";
 import { useComment } from "../queries/useComment";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from 'sonner';
+import { toast } from "sonner";
 import { Comment } from "../components/Comment";
 import { useSavePost } from "../queries/useSavePost";
-import { useNavigate } from "react-router";
 import { useFollow } from "../../user/queries/useFollow";
 import { useAuth } from "../../../context/authContext";
 
@@ -17,28 +26,29 @@ export const DetailPost = () => {
     const { auth } = useAuth();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+
     const { data, isSuccess, isPending } = useDetailedPost(postId || "");
     const [commentText, setCommentText] = useState("");
+
     const { mutate: CommentOnPost, isPending: loadingComment } = useComment();
     const { mutate: ReactToPost } = useReactToPost(postId!);
     const { mutate: SavePost } = useSavePost(postId!);
     const { mutate: Follow } = useFollow(postId!);
+
     const post = data?.data!;
 
-    // Calculate reading time
     const calculateReadingTime = (text: string) => {
         const words = text.trim().split(/\s+/).length;
-        const minutes = Math.ceil(words / 200);
+        const minutes = Math.max(1, Math.ceil(words / 200));
         return `${minutes} min read`;
     };
 
-    // Format date
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         return date.toLocaleDateString("en-US", {
             month: "long",
             day: "numeric",
-            year: "numeric"
+            year: "numeric",
         });
     };
 
@@ -51,32 +61,42 @@ export const DetailPost = () => {
     }
 
     function handleFollow(followingId: string) {
-        Follow(followingId)
+        Follow(followingId);
     }
 
     function handleComment() {
         if (!commentText.trim()) return;
 
-        CommentOnPost({ postId, comment: commentText }, {
-            onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: ['post', postId] });
-                queryClient.invalidateQueries({ queryKey: ['all-posts'] });
-                setCommentText("");
-                toast.success("Response published");
-            },
-            onError: (error) => {
-                console.error(error);
-                toast.error("Failed to publish response");
+        CommentOnPost(
+            { postId, comment: commentText },
+            {
+                onSuccess: () => {
+                    queryClient.invalidateQueries({ queryKey: ["post", postId] });
+                    queryClient.invalidateQueries({ queryKey: ["all-posts"] });
+                    setCommentText("");
+                    toast.success("Response published");
+                },
+                onError: (error) => {
+                    console.error(error);
+                    toast.error("Failed to publish response");
+                },
             }
-        });
+        );
     }
 
     if (isPending) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="size-8 animate-spin text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">Loading post...</p>
+            <div className="min-h-screen bg-background flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="size-12 rounded-full border border-border bg-card flex items-center justify-center shadow-sm">
+                        <Loader2 className="size-5 animate-spin text-primary" />
+                    </div>
+                    <div className="text-center">
+                        <p className="font-serif text-lg text-foreground">Opening the story</p>
+                        <p className="text-xs text-muted-foreground font-sans mt-1">
+                            Just a moment...
+                        </p>
+                    </div>
                 </div>
             </div>
         );
@@ -84,18 +104,25 @@ export const DetailPost = () => {
 
     if (!isSuccess || !post) {
         return (
-            <div className="min-h-screen flex items-center justify-center px-4">
+            <div className="min-h-screen bg-background flex items-center justify-center px-6">
                 <div className="text-center max-w-md">
-                    <h2 className="text-xl font-semibold text-foreground mb-2">
-                        Post not found
+                    <div className="mx-auto mb-6 size-14 rounded-full border border-border bg-card flex items-center justify-center">
+                        <Sparkles className="size-5 text-primary" strokeWidth={1.5} />
+                    </div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-3">
+                        404 · Story unavailable
+                    </p>
+                    <h2 className="font-serif text-3xl font-semibold text-foreground mb-3">
+                        This story has wandered off.
                     </h2>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-sm leading-relaxed text-muted-foreground font-sans mb-7">
                         This post may have been deleted or made private.
                     </p>
                     <button
-                        onClick={() => navigate('/app')}
-                        className="px-4 py-2 bg-foreground text-background rounded-lg text-sm font-medium hover:bg-foreground/90 transition-colors"
+                        onClick={() => navigate("/app")}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold font-sans hover:opacity-90 transition-opacity"
                     >
+                        <ArrowLeft size={15} />
                         Back to feed
                     </button>
                 </div>
@@ -105,229 +132,298 @@ export const DetailPost = () => {
 
     return (
         <article className="min-h-screen bg-background">
-            {/* Back button */}
-            <div className="border-b border-border/50 bg-gradient-to-b from-card to-background">
-                <div className="max-w-3xl mx-auto px-4 py-4">
+            {/* Reading header */}
+            <header className="sticky top-[72px] z-30 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+                <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
                     <button
                         onClick={() => navigate(-1)}
-                        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/40 px-3 py-2 rounded-full transition-all duration-200"
+                        className="inline-flex items-center gap-2 text-xs font-medium font-sans text-muted-foreground hover:text-foreground transition-colors group"
                     >
-                        <ArrowLeft size={16} />
-                        <span className="font-sans">Back</span>
-                    </button>
-                </div>
-            </div>
-
-            <div className="max-w-3xl mx-auto px-4 py-12">
-
-                {/* Draft badge */}
-                {post.status === "DRAFT" && (
-                    <div className="mb-6">
-                        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-700 text-sm font-semibold border border-amber-200/60 font-sans">
-                            <span className="size-1.5 rounded-full bg-amber-500" />
-                            Draft
+                        <span className="size-8 rounded-full border border-border/70 bg-card flex items-center justify-center group-hover:border-primary/40 transition-colors">
+                            <ArrowLeft size={14} />
                         </span>
-                    </div>
-                )}
+                        <span className="hidden sm:inline">Back</span>
+                    </button>
 
-                {/* Title */}
-                <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6 leading-tight text-balance">
-                    {post.title}
-                </h1>
-
-                {/* Author + Meta */}
-                <div className="flex items-center justify-between mb-8 pb-8 border-b border-border/50">
-                    <div className="flex items-center gap-4">
-                        <img
-                            src={post.author.img}
-                            alt={post.author.username}
-                            className="size-14 rounded-full object-cover cursor-pointer hover:opacity-90 transition-opacity ring-2 ring-primary/20"
-                            onClick={() => navigate(`/app/profile/${post.author.id}`)}
-                        />
-                        <div className="flex flex-col">
-                            <button
-                                onClick={() => navigate(`/app/profile/${post.author.id}`)}
-                                className="font-serif font-semibold text-foreground hover:text-primary text-left transition-colors"
-                            >
-                                {post.author.username}
-                            </button>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground font-sans">
-                                <time>{formatDate(post.createdAt)}</time>
-                                <span>·</span>
-                                <span>{calculateReadingTime(post.paragraph)}</span>
-                            </div>
-                        </div>
+                    <div className="hidden sm:flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-mono">
+                        <span className="size-1.5 rounded-full bg-primary" />
+                        Reading
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex items-center gap-2">
-                        {
-                            (auth.user_id != post.author.id) && <button
-                                onClick={() => handleFollow(post.author.id)}
-                                className={`font-sans font-semibold text-sm px-4 py-2 rounded-full transition-all duration-200 ${post.followedbyme
-                                    ? "bg-accent text-foreground border border-primary/30"
-                                    : "border border-foreground/30 text-foreground hover:bg-accent hover:border-primary/50"
-                                    }`}>
-                                {post.followedbyme ? "Following" : "Follow"}
-                            </button>
-                        }
+                    <div className="flex items-center gap-1">
                         <button
                             onClick={handleSave}
-                            className="p-2.5 rounded-full hover:bg-accent/50 transition-all duration-200 group"
+                            className="size-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors group"
                             aria-label="Save post"
                         >
                             <Bookmark
-                                size={20}
-                                className={`transition-colors ${post.savedbyme
-                                    ? "fill-primary text-primary"
-                                    : "text-muted-foreground group-hover:text-foreground"
-                                    }`}
+                                size={17}
                                 strokeWidth={1.5}
+                                className={
+                                    post.savedbyme
+                                        ? "fill-primary text-primary"
+                                        : "text-muted-foreground group-hover:text-foreground"
+                                }
                             />
                         </button>
                         <button
-                            className="p-2.5 rounded-full hover:bg-accent/50 transition-all duration-200 group"
+                            className="size-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors group"
                             aria-label="Share post"
                         >
-                            <Share2 size={20} className="text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.5} />
+                            <Share2
+                                size={17}
+                                strokeWidth={1.5}
+                                className="text-muted-foreground group-hover:text-foreground"
+                            />
                         </button>
                         <button
-                            className="p-2.5 rounded-full hover:bg-accent/50 transition-all duration-200 group"
+                            className="size-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors group"
                             aria-label="More options"
                         >
-                            <MoreHorizontal size={20} className="text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.5} />
+                            <MoreHorizontal
+                                size={18}
+                                strokeWidth={1.5}
+                                className="text-muted-foreground group-hover:text-foreground"
+                            />
                         </button>
                     </div>
                 </div>
+            </header>
 
-                {/* Hero Image */}
-                {post.img && (
-                    <div className="mb-12 -mx-4 md:mx-0">
-                        <img
-                            src={post.img}
-                            alt={post.title}
-                            className="w-full rounded-lg object-cover max-h-[500px]"
-                        />
-                    </div>
-                )}
-
-                {/* Tags */}
-                {post.tags?.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-8">
-                        {post.tags.map(tag => (
-                            <button
-                                key={tag}
-                                onClick={() => navigate(`/app/tag/${tag}`)}
-                                className="px-3.5 py-1.5 rounded-full bg-accent text-foreground text-sm font-sans font-medium hover:bg-accent/80 transition-colors ring-1 ring-primary/20"
-                            >
-                                {tag}
-                            </button>
-                        ))}
-                    </div>
-                )}
-
-                {/* Body */}
-                <div className="prose prose-lg max-w-none mb-12">
-                    <p className="text-lg leading-relaxed text-foreground whitespace-pre-wrap font-sans">
-                        {post.paragraph}
-                    </p>
-                </div>
-
-                {/* Engagement Bar */}
-                <div className="flex items-center justify-between py-6 border-y border-border/50">
-                    <div className="flex items-center gap-6">
-                        <button
-                            onClick={handleLike}
-                            className="flex items-center gap-2 group"
-                        >
-                            <div className={`p-2.5 rounded-full transition-all ${post.likedbyme
-                                ? "bg-rose-100"
-                                : "hover:bg-accent/50"
-                                }`}>
-                                <Heart
-                                    size={20}
-                                    className={`transition-colors ${post.likedbyme
-                                        ? "fill-rose-500 text-rose-500"
-                                        : "text-muted-foreground group-hover:text-foreground"
-                                        }`}
-                                    strokeWidth={1.5}
-                                />
-                            </div>
-                            <span className={`text-sm font-sans font-medium ${post.likedbyme ? "text-rose-500" : "text-muted-foreground"}`}>
-                                {post.likes}
-                            </span>
-                        </button>
-
-                        <div className="flex items-center gap-2">
-                            <div className="p-2.5 rounded-full hover:bg-accent/50 transition-all">
-                                <MessageCircle
-                                    size={20}
-                                    className="text-muted-foreground"
-                                    strokeWidth={1.5}
-                                />
-                            </div>
-                            <span className="text-sm text-muted-foreground font-sans font-medium">
-                                {post.comments.length}
+            <main>
+                {/* Article intro */}
+                <section className="max-w-4xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-10">
+                    {post.status === "DRAFT" && (
+                        <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-3 py-1.5">
+                            <span className="size-1.5 rounded-full bg-primary" />
+                            <span className="text-[10px] uppercase tracking-[0.18em] font-mono text-primary">
+                                Draft
                             </span>
                         </div>
+                    )}
+
+                    <div className="max-w-3xl">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-5">
+                            {post.tags?.[0] ? `Filed under ${post.tags[0]}` : "PostVault Journal"}
+                        </p>
+
+                        <h1 className="font-serif text-[2.65rem] sm:text-5xl lg:text-[4.15rem] font-semibold leading-[0.98] tracking-[-0.035em] text-foreground text-balance">
+                            {post.title}
+                        </h1>
                     </div>
-                </div>
 
-                {/* Comments Section */}
-                <section className="mt-16">
-                    <h2 className="text-2xl font-serif font-bold text-foreground mb-8 text-balance">
-                        Responses ({post.comments.length})
-                    </h2>
+                    <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 border-t border-border/60 pt-6">
+                        <div className="flex items-center gap-3">
+                            <button
+                                onClick={() => navigate(`/app/profile/${post.author.id}`)}
+                                className="shrink-0"
+                            >
+                                <img
+                                    src={post.author.img}
+                                    alt={post.author.username}
+                                    className="size-11 rounded-full object-cover ring-1 ring-border hover:ring-primary/40 transition-all"
+                                />
+                            </button>
 
-                    {/* Comment Input */}
-                    <div className="mb-12">
+                            <div>
+                                <button
+                                    onClick={() => navigate(`/app/profile/${post.author.id}`)}
+                                    className="block font-sans text-sm font-semibold text-foreground hover:text-primary transition-colors"
+                                >
+                                    {post.author.username}
+                                </button>
+                                <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground font-sans">
+                                    <time>{formatDate(post.createdAt)}</time>
+                                    <span>·</span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <Clock3 size={11} />
+                                        {calculateReadingTime(post.paragraph)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {auth.user_id != post.author.id && (
+                            <button
+                                onClick={() => handleFollow(post.author.id)}
+                                className={`self-start sm:self-auto px-4 py-2 rounded-full text-xs font-semibold font-sans transition-all ${post.followedbyme
+                                        ? "bg-accent text-foreground border border-primary/25"
+                                        : "border border-foreground/20 text-foreground hover:border-primary/50 hover:bg-accent"
+                                    }`}
+                            >
+                                {post.followedbyme ? "Following" : "Follow"}
+                            </button>
+                        )}
+                    </div>
+                </section>
+
+                {/* Hero image */}
+                {post.img && (
+                    <figure className="max-w-6xl mx-auto px-0 sm:px-8">
+                        <div className="relative overflow-hidden sm:rounded-2xl bg-muted">
+                            <img
+                                src={post.img}
+                                alt={post.title}
+                                className="w-full aspect-[16/8] sm:aspect-[16/7] object-cover"
+                            />
+                            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+                        </div>
+                    </figure>
+                )}
+
+                {/* Article body */}
+                <section className="max-w-3xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14">
+                    {post.tags?.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-10">
+                            {post.tags.map((tag) => (
+                                <button
+                                    key={tag}
+                                    onClick={() => navigate(`/app/tag/${tag}`)}
+                                    className="px-3 py-1.5 rounded-full bg-muted/80 text-muted-foreground text-[11px] font-sans font-medium hover:bg-primary/10 hover:text-primary transition-colors"
+                                >
+                                    #{tag}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="relative">
+                        <div className="absolute -left-6 top-1 hidden md:block h-12 w-px bg-primary/50" />
+                        <p className="font-serif text-[1.16rem] sm:text-[1.28rem] leading-[1.9] text-foreground whitespace-pre-wrap">
+                            {post.paragraph}
+                        </p>
+                    </div>
+
+                    {/* Engagement */}
+                    <div className="mt-12 py-5 border-y border-border/60 flex items-center justify-between">
+                        <div className="flex items-center gap-5">
+                            <button
+                                onClick={handleLike}
+                                className="flex items-center gap-2 group"
+                            >
+                                <span
+                                    className={`size-9 rounded-full flex items-center justify-center transition-colors ${post.likedbyme
+                                            ? "bg-primary/10"
+                                            : "group-hover:bg-muted"
+                                        }`}
+                                >
+                                    <Heart
+                                        size={18}
+                                        strokeWidth={1.5}
+                                        className={
+                                            post.likedbyme
+                                                ? "fill-primary text-primary"
+                                                : "text-muted-foreground group-hover:text-foreground"
+                                        }
+                                    />
+                                </span>
+                                <span
+                                    className={`text-xs font-sans font-semibold ${post.likedbyme
+                                            ? "text-primary"
+                                            : "text-muted-foreground"
+                                        }`}
+                                >
+                                    {post.likes}
+                                </span>
+                            </button>
+
+                            <div className="flex items-center gap-2">
+                                <span className="size-9 rounded-full flex items-center justify-center">
+                                    <MessageCircle
+                                        size={18}
+                                        strokeWidth={1.5}
+                                        className="text-muted-foreground"
+                                    />
+                                </span>
+                                <span className="text-xs font-sans font-semibold text-muted-foreground">
+                                    {post.comments.length}
+                                </span>
+                            </div>
+                        </div>
+
+                        <span className="hidden sm:block text-[10px] uppercase tracking-[0.18em] font-mono text-muted-foreground">
+                            End of story
+                        </span>
+                    </div>
+                </section>
+
+                {/* Responses */}
+                <section className="max-w-3xl mx-auto px-5 sm:px-8 pt-16 pb-24">
+                    <div className="flex items-end justify-between gap-4 mb-8">
+                        <div>
+                            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary mb-2">
+                                The conversation
+                            </p>
+                            <h2 className="font-serif text-3xl font-semibold text-foreground">
+                                Responses
+                            </h2>
+                        </div>
+                        <span className="text-xs font-mono text-muted-foreground">
+                            {post.comments.length.toString().padStart(2, "0")}
+                        </span>
+                    </div>
+
+                    {/* Comment composer */}
+                    <div className="relative mb-12 rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
                         <textarea
-                            placeholder="Share your thoughts..."
+                            placeholder="Add something worth saying..."
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             rows={4}
-                            className="w-full p-4 rounded-lg border border-border/60 bg-card text-foreground resize-none outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all text-sm font-sans hover:border-border/80"
+                            className="w-full bg-transparent text-foreground placeholder:text-muted-foreground/70 resize-none outline-none text-sm leading-relaxed font-sans"
                         />
-                        <div className="flex justify-end mt-3">
+                        <div className="mt-3 pt-3 border-t border-border/60 flex items-center justify-between gap-3">
+                            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground hidden sm:block">
+                                Be thoughtful
+                            </span>
                             <button
                                 disabled={loadingComment || !commentText.trim()}
                                 onClick={handleComment}
-                                className="px-6 py-2 rounded-full bg-gradient-to-r from-primary to-primary/90 text-background text-sm font-semibold font-sans hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                className="ml-auto inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold font-sans hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
                             >
                                 {loadingComment ? (
-                                    <span className="flex items-center gap-2">
-                                        <Loader2 size={14} className="animate-spin" />
-                                        Publishing...
-                                    </span>
-                                ) : "Respond"}
+                                    <>
+                                        <Loader2 size={13} className="animate-spin" />
+                                        Publishing
+                                    </>
+                                ) : (
+                                    "Respond"
+                                )}
                             </button>
                         </div>
                     </div>
 
-                    {/* Comments List */}
                     {post.comments.length > 0 ? (
-                        <div className="space-y-8">
-                            {post.comments.map(comment => (
-                                <Comment
-                                    key={comment.id}
-                                    comment={comment}
-                                    depth={0}
-                                    postId={postId!}
-                                />
+                        <div className="divide-y divide-border/60">
+                            {post.comments.map((comment) => (
+                                <div key={comment.id} className="py-7 first:pt-0 last:pb-0">
+                                    <Comment
+                                        comment={comment}
+                                        depth={0}
+                                        postId={postId!}
+                                    />
+                                </div>
                             ))}
                         </div>
                     ) : (
-                        <div className="text-center py-16">
-                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent mb-4">
-                                <MessageCircle size={32} className="text-muted-foreground" />
+                        <div className="py-16 text-center border-t border-border/60">
+                            <div className="mx-auto mb-5 size-12 rounded-full bg-muted flex items-center justify-center">
+                                <MessageCircle
+                                    size={20}
+                                    strokeWidth={1.5}
+                                    className="text-muted-foreground"
+                                />
                             </div>
-                            <p className="text-muted-foreground text-sm font-sans">
-                                No responses yet. Be the first to share your thoughts.
+                            <h3 className="font-serif text-xl font-semibold text-foreground mb-2">
+                                Start the conversation
+                            </h3>
+                            <p className="max-w-sm mx-auto text-xs leading-relaxed text-muted-foreground font-sans">
+                                No responses yet. Share the first thoughtful reaction to this story.
                             </p>
                         </div>
                     )}
                 </section>
-            </div>
+            </main>
         </article>
     );
 };

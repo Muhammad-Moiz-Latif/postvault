@@ -8,19 +8,21 @@ import { Toaster } from 'sonner';
 
 const queryClient = new QueryClient();
 
-
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <Toaster
         position="top-center"
-        closeButton
-        richColors
         expand={false}
-        duration={2500}
+        duration={1500}
+        gap={12}
+        visibleToasts={5}
+        offset="15px"
         toastOptions={{
           style: {
             fontFamily: 'var(--font-sans)',
+            fontSize: '13px',
+            letterSpacing: '0.01em',
           },
         }}
       />
