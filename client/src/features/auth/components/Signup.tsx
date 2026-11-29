@@ -135,7 +135,7 @@ export const SignUp = ({ setLogin }: { setLogin: React.Dispatch<React.SetStateAc
                 </div>
 
                 <AuthButton type="submit" loading={isPending}>
-                    {isPending ? "Creating your account…" : "Create account"}
+                    {isPending ? "Creating your account…" : "Create your account"}
                 </AuthButton>
 
                 <div className="flex items-center gap-4">

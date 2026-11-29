@@ -695,6 +695,23 @@ body::after {
     linear-gradient(180deg, color-mix(in oklab, var(--card) 70%, var(--background)), var(--background));
 }
 
+/* Reading-page header has no border, so its wash must dissolve into the page instead of ending in a hard edge. */
+.hero-fade { position: relative; }
+
+.hero-fade > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-fade::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 160px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--background));
+}
+
 /* ── Layered paper card ──────────────────────────────────────── */
 .card-rich {
   background: var(--card);

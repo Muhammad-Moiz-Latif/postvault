@@ -114,7 +114,7 @@ export default function Login() {
                 </div>
 
                 <AuthButton type="submit" loading={isPending}>
-                    {isPending ? "Signing in…" : "Log in"}
+                    {isPending ? "Opening your journal…" : "Enter your journal"}
                 </AuthButton>
 
                 <div className="flex items-center gap-4">

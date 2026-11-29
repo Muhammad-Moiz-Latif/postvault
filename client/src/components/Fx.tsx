@@ -74,8 +74,8 @@ export function Stamp({ count }: { count: number }) {
                 <defs>
                     <path id="stamp-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
                 </defs>
-                <text className="fill-current font-sans text-[11px] font-semibold uppercase tracking-[0.2em]">
-                    <textPath href="#stamp-path">most loved · most loved · most loved · </textPath>
+                <text className="fill-current font-sans text-[11px] font-semibold uppercase">
+                    <textPath href="#stamp-path" textLength="270" lengthAdjust="spacing">most loved · most loved · </textPath>
                 </text>
             </svg>
             <div className="stamp-core tnum">

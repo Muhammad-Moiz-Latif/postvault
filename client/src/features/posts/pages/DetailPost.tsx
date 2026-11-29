@@ -151,7 +151,7 @@ export const DetailPost = () => {
 
             <main>
                 {/* One text column for title, byline and body so everything shares a left edge. */}
-                <div className="hero-wash">
+                <div className="hero-wash hero-fade">
                 <section className="mx-auto max-w-3xl px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-20">
                     {post.status === "DRAFT" && (
                         <p className="mb-6 inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary">
