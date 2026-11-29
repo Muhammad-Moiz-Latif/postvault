@@ -148,12 +148,12 @@ export const EditorialPanel = ({ bg }: { bg: string }) => {
                 <div className="flex items-center gap-3">
                     <span className="size-1.5 rounded-full bg-primary shadow-[0_0_12px_rgba(255,190,100,0.45)]" />
 
-                    <span className="font-mono text-[8px] font-semibold uppercase tracking-[0.35em] text-white/65">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white/65">
                         PostVault
                     </span>
                 </div>
 
-                <span className="font-mono text-[8px] uppercase tracking-[0.3em] text-white/40">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-white/40">
                     Vol. I
                 </span>
             </div>
@@ -190,7 +190,7 @@ export const EditorialPanel = ({ bg }: { bg: string }) => {
 
             <div className="absolute left-10 top-1/2 -translate-y-[55%] sm:left-14">
                 <div className="mb-6 flex items-center gap-3">
-                    <span className="font-mono text-[8px] uppercase tracking-[0.35em] text-primary">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary">
                         An independent journal
                     </span>
 

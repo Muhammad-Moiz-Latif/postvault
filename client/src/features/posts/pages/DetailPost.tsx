@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router";
 import { useDetailedPost } from "../queries/useDetailedPost";
+import { useComments } from "../queries/useComments";
 import { useReactToPost } from "../queries/useReactToPost";
 import { useState } from "react";
 import {
@@ -7,20 +8,17 @@ import {
     Heart,
     MessageCircle,
     Share2,
-    MoreHorizontal,
     Loader2,
     ArrowLeft,
-    Clock3,
-    Sparkles,
 } from "lucide-react";
 import { useComment } from "../queries/useComment";
-import { useComments } from "../queries/useComments";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Comment } from "../components/Comment";
 import { useSavePost } from "../queries/useSavePost";
 import { useFollow } from "../../user/queries/useFollow";
 import { useAuth } from "../../../context/authContext";
+import { formatLongDate, readingTime } from "../../../lib/format";
 
 export const DetailPost = () => {
     const { postId } = useParams();
@@ -44,31 +42,19 @@ export const DetailPost = () => {
 
     const post = data?.data;
 
-    const calculateReadingTime = (text: string) => {
-        const words = text.trim().split(/\s+/).length;
-        const minutes = Math.max(1, Math.ceil(words / 200));
-        return `${minutes} min read`;
-    };
+    async function handleShare() {
+        const url = window.location.href;
 
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-        });
-    };
-
-    function handleLike() {
-        ReactToPost();
-    }
-
-    function handleSave() {
-        SavePost();
-    }
-
-    function handleFollow(followingId: string) {
-        Follow(followingId);
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: post?.title, url });
+            } else {
+                await navigator.clipboard.writeText(url);
+                toast.success("Link copied");
+            }
+        } catch {
+            // The user closed the share sheet; nothing to report.
+        }
     }
 
     function handleComment() {
@@ -92,45 +78,23 @@ export const DetailPost = () => {
         );
     }
 
-    if (isPending) {
-        return (
-            <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="size-12 rounded-full border border-border bg-card flex items-center justify-center shadow-sm">
-                        <Loader2 className="size-5 animate-spin text-primary" />
-                    </div>
-                    <div className="text-center">
-                        <p className="font-serif text-lg text-foreground">Opening the story</p>
-                        <p className="text-xs text-muted-foreground font-sans mt-1">
-                            Just a moment...
-                        </p>
-                    </div>
-                </div>
-            </div>
-        );
-    }
+    if (isPending) return <ArticleSkeleton />;
 
     if (!isSuccess || !post) {
         return (
-            <div className="min-h-screen bg-background flex items-center justify-center px-6">
-                <div className="text-center max-w-md">
-                    <div className="mx-auto mb-6 size-14 rounded-full border border-border bg-card flex items-center justify-center">
-                        <Sparkles className="size-5 text-primary" strokeWidth={1.5} />
-                    </div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-3">
-                        404 · Story unavailable
-                    </p>
-                    <h2 className="font-serif text-3xl font-semibold text-foreground mb-3">
-                        This story has wandered off.
+            <div className="flex min-h-[70vh] items-center justify-center px-6">
+                <div className="max-w-md text-center">
+                    <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+                        Story not found
                     </h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground font-sans mb-7">
-                        This post may have been deleted or made private.
+                    <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
+                        It may have been deleted, or it's a draft that isn't yours.
                     </p>
                     <button
                         onClick={() => navigate("/app")}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold font-sans hover:opacity-90 transition-opacity"
+                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors duration-150 hover:bg-foreground/85"
                     >
-                        <ArrowLeft size={15} />
+                        <ArrowLeft size={15} aria-hidden />
                         Back to feed
                     </button>
                 </div>
@@ -138,125 +102,102 @@ export const DetailPost = () => {
         );
     }
 
+    // Body text is stored as one string; blank lines separate paragraphs.
+    const paragraphs = post.paragraph.split(/\n{2,}/).filter((p) => p.trim().length > 0);
+
     return (
         <article className="min-h-screen bg-background">
-            {/* Reading header */}
-            <header className="sticky top-[72px] z-30 border-b border-border/60 bg-background/90 backdrop-blur-xl">
-                <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
+            {/* Reading bar */}
+            <header className="sticky top-[72px] z-30 border-b border-border/70 bg-background">
+                <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
                     <button
                         onClick={() => navigate(-1)}
-                        className="inline-flex items-center gap-2 text-xs font-medium font-sans text-muted-foreground hover:text-foreground transition-colors group"
+                        className="group inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                     >
-                        <span className="size-8 rounded-full border border-border/70 bg-card flex items-center justify-center group-hover:border-primary/40 transition-colors">
-                            <ArrowLeft size={14} />
-                        </span>
-                        <span className="hidden sm:inline">Back</span>
+                        <ArrowLeft
+                            size={16}
+                            aria-hidden
+                            className="transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:-translate-x-0.5"
+                        />
+                        Back
                     </button>
-
-                    <div className="hidden sm:flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-mono">
-                        <span className="size-1.5 rounded-full bg-primary" />
-                        Reading
-                    </div>
 
                     <div className="flex items-center gap-1">
                         <button
-                            onClick={handleSave}
-                            className="size-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors group"
-                            aria-label="Save post"
+                            onClick={() => SavePost()}
+                            className="flex size-10 items-center justify-center rounded-full transition-colors duration-150 hover:bg-muted"
+                            aria-label={post.savedbyme ? "Remove from saved" : "Save story"}
+                            aria-pressed={post.savedbyme}
                         >
                             <Bookmark
-                                size={17}
-                                strokeWidth={1.5}
-                                className={
-                                    post.savedbyme
-                                        ? "fill-primary text-primary"
-                                        : "text-muted-foreground group-hover:text-foreground"
-                                }
-                            />
-                        </button>
-                        <button
-                            className="size-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors group"
-                            aria-label="Share post"
-                        >
-                            <Share2
-                                size={17}
-                                strokeWidth={1.5}
-                                className="text-muted-foreground group-hover:text-foreground"
-                            />
-                        </button>
-                        <button
-                            className="size-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors group"
-                            aria-label="More options"
-                        >
-                            <MoreHorizontal
                                 size={18}
                                 strokeWidth={1.5}
-                                className="text-muted-foreground group-hover:text-foreground"
+                                className={post.savedbyme ? "fill-primary text-primary" : "text-muted-foreground"}
                             />
+                        </button>
+                        <button
+                            onClick={handleShare}
+                            className="flex size-10 items-center justify-center rounded-full transition-colors duration-150 hover:bg-muted"
+                            aria-label="Share story"
+                        >
+                            <Share2 size={18} strokeWidth={1.5} className="text-muted-foreground" />
                         </button>
                     </div>
                 </div>
             </header>
 
             <main>
-                {/* Article intro */}
-                <section className="max-w-4xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-10">
+                {/* One text column for title, byline and body so everything shares a left edge. */}
+                <section className="enter mx-auto max-w-3xl px-5 pb-10 pt-12 sm:px-8 sm:pt-20">
                     {post.status === "DRAFT" && (
-                        <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-3 py-1.5">
-                            <span className="size-1.5 rounded-full bg-primary" />
-                            <span className="text-[10px] uppercase tracking-[0.18em] font-mono text-primary">
-                                Draft
-                            </span>
-                        </div>
+                        <p className="mb-6 inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary">
+                            Draft · only you can see this
+                        </p>
                     )}
 
-                    <div className="max-w-3xl">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-5">
-                            {post.tags?.[0] ? `Filed under ${post.tags[0]}` : "PostVault Journal"}
-                        </p>
+                    <p className="mb-5 font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
+                        {post.tags?.[0] ? `Filed under ${post.tags[0]}` : "PostVault Journal"}
+                    </p>
 
-                        <h1 className="font-serif text-[2.65rem] sm:text-5xl lg:text-[4.15rem] font-semibold leading-[0.98] tracking-[-0.035em] text-foreground text-balance">
-                            {post.title}
-                        </h1>
-                    </div>
+                    <h1 className="font-serif text-[clamp(2.4rem,5.2vw,4rem)] font-medium leading-[1.04] tracking-[-0.03em] text-foreground">
+                        {post.title}
+                    </h1>
 
-                    <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 border-t border-border/60 pt-6">
-                        <div className="flex items-center gap-3">
+                    <div className="mt-9 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3.5">
                             <button
                                 onClick={() => navigate(`/app/profile/${post.author.id}`)}
                                 className="shrink-0"
+                                aria-label={`View ${post.author.username}'s profile`}
                             >
                                 <img
                                     src={post.author.img}
-                                    alt={post.author.username}
-                                    className="size-11 rounded-full object-cover ring-1 ring-border hover:ring-primary/40 transition-all"
+                                    alt=""
+                                    className="size-11 rounded-full object-cover ring-1 ring-border"
                                 />
                             </button>
 
                             <div>
                                 <button
                                     onClick={() => navigate(`/app/profile/${post.author.id}`)}
-                                    className="block font-sans text-sm font-semibold text-foreground hover:text-primary transition-colors"
+                                    className="block text-[15px] font-semibold text-foreground transition-colors duration-150 hover:text-primary"
                                 >
                                     {post.author.username}
                                 </button>
-                                <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground font-sans">
-                                    <time>{formatDate(post.createdAt)}</time>
-                                    <span>·</span>
-                                    <span className="inline-flex items-center gap-1">
-                                        <Clock3 size={11} />
-                                        {calculateReadingTime(post.paragraph)}
-                                    </span>
-                                </div>
+                                <p className="mt-0.5 text-sm text-muted-foreground">
+                                    <time dateTime={post.createdAt}>{formatLongDate(post.createdAt)}</time>
+                                    <span aria-hidden> · </span>
+                                    {readingTime(post.paragraph)}
+                                </p>
                             </div>
                         </div>
 
                         {auth.user_id != post.author.id && (
                             <button
-                                onClick={() => handleFollow(post.author.id)}
-                                className={`self-start sm:self-auto px-4 py-2 rounded-full text-xs font-semibold font-sans transition-all ${post.followedbyme
-                                        ? "bg-accent text-foreground border border-primary/25"
-                                        : "border border-foreground/20 text-foreground hover:border-primary/50 hover:bg-accent"
+                                onClick={() => Follow(post.author.id)}
+                                className={`self-start rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 sm:self-auto ${post.followedbyme
+                                    ? "border border-primary/30 bg-accent text-foreground"
+                                    : "border border-foreground/25 text-foreground hover:border-primary/50 hover:bg-accent"
                                     }`}
                             >
                                 {post.followedbyme ? "Following" : "Follow"}
@@ -265,133 +206,112 @@ export const DetailPost = () => {
                     </div>
                 </section>
 
-                {/* Hero image */}
                 {post.img && (
-                    <figure className="max-w-6xl mx-auto px-0 sm:px-8">
-                        <div className="relative overflow-hidden sm:rounded-2xl bg-muted">
-                            <img
-                                src={post.img}
-                                alt={post.title}
-                                className="w-full aspect-[16/8] sm:aspect-[16/7] object-cover"
-                            />
-                            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
-                        </div>
+                    <figure className="mx-auto max-w-5xl px-0 sm:px-8">
+                        <img
+                            src={post.img}
+                            alt=""
+                            className="aspect-[16/8] w-full bg-muted object-cover sm:aspect-[16/7] sm:rounded-xl"
+                        />
                     </figure>
                 )}
 
-                {/* Article body */}
-                <section className="max-w-3xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14">
+                <section className="mx-auto max-w-3xl px-5 pt-10 sm:px-8 sm:pt-14">
                     {post.tags?.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-10">
+                        <div className="mb-9 flex flex-wrap gap-2">
                             {post.tags.map((tag) => (
                                 <button
                                     key={tag}
                                     onClick={() => navigate(`/app/tag/${tag}`)}
-                                    className="px-3 py-1.5 rounded-full bg-muted/80 text-muted-foreground text-[11px] font-sans font-medium hover:bg-primary/10 hover:text-primary transition-colors"
+                                    className="rounded-full bg-muted px-3 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-primary/10 hover:text-primary"
                                 >
-                                    #{tag}
+                                    {tag}
                                 </button>
                             ))}
                         </div>
                     )}
 
-                    <div className="relative">
-                        <div className="absolute -left-6 top-1 hidden md:block h-12 w-px bg-primary/50" />
-                        <p className="font-serif text-[1.16rem] sm:text-[1.28rem] leading-[1.9] text-foreground whitespace-pre-wrap">
-                            {post.paragraph}
-                        </p>
+                    <div className="post-body">
+                        {paragraphs.map((text, i) => (
+                            <p key={i} className="whitespace-pre-line">
+                                {text}
+                            </p>
+                        ))}
                     </div>
 
                     {/* Engagement */}
-                    <div className="mt-12 py-5 border-y border-border/60 flex items-center justify-between">
-                        <div className="flex items-center gap-5">
+                    <div className="mt-14 flex items-center justify-between border-y border-border py-4">
+                        <div className="flex items-center gap-2">
                             <button
-                                onClick={handleLike}
-                                className="flex items-center gap-2 group"
+                                onClick={() => ReactToPost()}
+                                className="group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-colors duration-150 hover:bg-muted"
+                                aria-pressed={post.likedbyme}
+                                aria-label={post.likedbyme ? "Unlike" : "Like"}
                             >
                                 <span
-                                    className={`size-9 rounded-full flex items-center justify-center transition-colors ${post.likedbyme
-                                            ? "bg-primary/10"
-                                            : "group-hover:bg-muted"
-                                        }`}
+                                    className={`flex size-9 items-center justify-center rounded-full transition-colors duration-150 ${post.likedbyme ? "bg-primary/10" : ""}`}
                                 >
                                     <Heart
-                                        size={18}
+                                        size={19}
                                         strokeWidth={1.5}
-                                        className={
-                                            post.likedbyme
-                                                ? "fill-primary text-primary"
-                                                : "text-muted-foreground group-hover:text-foreground"
-                                        }
+                                        className={post.likedbyme ? "fill-primary text-primary" : "text-muted-foreground"}
                                     />
                                 </span>
-                                <span
-                                    className={`text-xs font-sans font-semibold ${post.likedbyme
-                                            ? "text-primary"
-                                            : "text-muted-foreground"
-                                        }`}
-                                >
+                                <span className={`tnum text-sm font-semibold ${post.likedbyme ? "text-primary" : "text-muted-foreground"}`}>
                                     {post.likes}
                                 </span>
                             </button>
 
-                            <div className="flex items-center gap-2">
-                                <span className="size-9 rounded-full flex items-center justify-center">
-                                    <MessageCircle
-                                        size={18}
-                                        strokeWidth={1.5}
-                                        className="text-muted-foreground"
-                                    />
-                                </span>
-                                <span className="text-xs font-sans font-semibold text-muted-foreground">
+                            <span className="inline-flex items-center gap-2 py-1 pl-3 pr-3 text-muted-foreground">
+                                <MessageCircle size={19} strokeWidth={1.5} aria-hidden />
+                                <span className="tnum text-sm font-semibold">
                                     {post.commentcount}
+                                    <span className="sr-only"> responses</span>
                                 </span>
-                            </div>
+                            </span>
                         </div>
 
-                        <span className="hidden sm:block text-[10px] uppercase tracking-[0.18em] font-mono text-muted-foreground">
+                        <span className="hidden font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground sm:block">
                             End of story
                         </span>
                     </div>
                 </section>
 
                 {/* Responses */}
-                <section className="max-w-3xl mx-auto px-5 sm:px-8 pt-16 pb-24">
-                    <div className="flex items-end justify-between gap-4 mb-8">
-                        <div>
-                            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary mb-2">
-                                The conversation
-                            </p>
-                            <h2 className="font-serif text-3xl font-semibold text-foreground">
-                                Responses
-                            </h2>
-                        </div>
-                        <span className="text-xs font-mono text-muted-foreground">
-                            {post.commentcount.toString().padStart(2, "0")}
-                        </span>
+                <section className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8">
+                    <div className="mb-8">
+                        <p className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-primary">
+                            The conversation
+                        </p>
+                        <h2 className="font-serif text-3xl font-medium tracking-[-0.02em] text-foreground">
+                            Responses <span className="tnum text-muted-foreground">({post.commentcount})</span>
+                        </h2>
                     </div>
 
-                    {/* Comment composer */}
-                    <div className="relative mb-12 rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
+                    <div className="mb-12 rounded-xl border border-border bg-card p-4 transition-colors duration-150 focus-within:border-primary/50 sm:p-5">
+                        <label htmlFor="response" className="sr-only">
+                            Your response
+                        </label>
                         <textarea
-                            placeholder="Add something worth saying..."
+                            id="response"
+                            placeholder="Add a response…"
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             rows={4}
-                            className="w-full bg-transparent text-foreground placeholder:text-muted-foreground/70 resize-none outline-none text-sm leading-relaxed font-sans"
+                            className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
                         />
-                        <div className="mt-3 pt-3 border-t border-border/60 flex items-center justify-between gap-3">
-                            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground hidden sm:block">
+                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+                            <span className="hidden font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground sm:block">
                                 Be thoughtful
                             </span>
                             <button
                                 disabled={loadingComment || !commentText.trim()}
                                 onClick={handleComment}
-                                className="ml-auto inline-flex items-center gap-2 px-5 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold font-sans hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                                className="ml-auto inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 {loadingComment ? (
                                     <>
-                                        <Loader2 size={13} className="animate-spin" />
+                                        <Loader2 size={14} className="animate-spin" aria-hidden />
                                         Publishing
                                     </>
                                 ) : (
@@ -403,14 +323,10 @@ export const DetailPost = () => {
 
                     {comments.length > 0 ? (
                         <>
-                            <div className="divide-y divide-border/60">
+                            <div className="divide-y divide-border/70">
                                 {comments.map((comment) => (
                                     <div key={comment.id} className="py-7 first:pt-0 last:pb-0">
-                                        <Comment
-                                            comment={comment}
-                                            depth={0}
-                                            postId={postId!}
-                                        />
+                                        <Comment comment={comment} depth={0} postId={postId!} />
                                     </div>
                                 ))}
                             </div>
@@ -429,19 +345,10 @@ export const DetailPost = () => {
                             )}
                         </>
                     ) : post.commentcount > 0 ? null : (
-                        <div className="py-16 text-center border-t border-border/60">
-                            <div className="mx-auto mb-5 size-12 rounded-full bg-muted flex items-center justify-center">
-                                <MessageCircle
-                                    size={20}
-                                    strokeWidth={1.5}
-                                    className="text-muted-foreground"
-                                />
-                            </div>
-                            <h3 className="font-serif text-xl font-semibold text-foreground mb-2">
-                                Start the conversation
-                            </h3>
-                            <p className="max-w-sm mx-auto text-xs leading-relaxed text-muted-foreground font-sans">
-                                No responses yet. Share the first thoughtful reaction to this story.
+                        <div className="border-t border-border py-14 text-center">
+                            <h3 className="font-serif text-xl font-medium text-foreground">No responses yet</h3>
+                            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                                Be the first to respond to this story.
                             </p>
                         </div>
                     )}
@@ -450,3 +357,30 @@ export const DetailPost = () => {
         </article>
     );
 };
+
+/* Same silhouette as the loaded article, so nothing jumps when it arrives. */
+function ArticleSkeleton() {
+    return (
+        <div className="min-h-screen bg-background" role="status" aria-label="Loading story">
+            <div className="mx-auto max-w-3xl px-5 pt-20 sm:px-8">
+                <div className="skeleton mb-6 h-4 w-32" />
+                <div className="skeleton mb-3 h-12 w-full" />
+                <div className="skeleton mb-10 h-12 w-3/4" />
+                <div className="mb-12 flex items-center gap-3.5 border-t border-border pt-6">
+                    <div className="skeleton size-11 !rounded-full" />
+                    <div className="space-y-2">
+                        <div className="skeleton h-4 w-36" />
+                        <div className="skeleton h-3.5 w-48" />
+                    </div>
+                </div>
+                <div className="space-y-4">
+                    <div className="skeleton h-5 w-full" />
+                    <div className="skeleton h-5 w-full" />
+                    <div className="skeleton h-5 w-5/6" />
+                    <div className="skeleton h-5 w-full" />
+                    <div className="skeleton h-5 w-2/3" />
+                </div>
+            </div>
+        </div>
+    );
+}

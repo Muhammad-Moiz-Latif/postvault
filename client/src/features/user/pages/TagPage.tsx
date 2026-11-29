@@ -115,7 +115,7 @@ export const TagPage = () => {
                         Finding stories
                     </p>
 
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground">
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                         Exploring the journal...
                     </p>
                 </div>
@@ -131,7 +131,7 @@ export const TagPage = () => {
                         <Tag size={19} strokeWidth={1.5} />
                     </div>
 
-                    <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted-foreground">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                         The journal is quiet
                     </p>
 
@@ -163,7 +163,7 @@ export const TagPage = () => {
         return (
             <main className="min-h-screen bg-background">
                 <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10">
-                    <div className="flex items-center gap-2 pt-8 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                    <div className="flex items-center gap-2 pt-8 text-xs uppercase tracking-[0.12em] text-muted-foreground">
                         <button
                             onClick={() => navigate("/app")}
                             className="transition-colors hover:text-foreground"
@@ -184,7 +184,7 @@ export const TagPage = () => {
                                 <Tag size={19} strokeWidth={1.5} />
                             </div>
 
-                            <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted-foreground">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                 Topic archive
                             </p>
 
@@ -224,7 +224,7 @@ export const TagPage = () => {
                 {/* BREADCRUMB */}
                 {/* ------------------------------------------------ */}
 
-                <nav className="flex items-center gap-2 pt-8 text-[10px] font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                <nav className="flex items-center gap-2 pt-8 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
                     <button
                         onClick={() => navigate("/app")}
                         className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
@@ -248,7 +248,7 @@ export const TagPage = () => {
                     <div className="flex items-center gap-3">
                         <span className="size-1.5 rounded-full bg-primary" />
 
-                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary/80">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
                             The Journal / Topic
                         </span>
 
@@ -279,7 +279,7 @@ export const TagPage = () => {
                             </p>
 
                             <div className="mt-4 flex items-center gap-3">
-                                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-primary">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary">
                                     {tagFilteredPosts.length}{" "}
                                     {tagFilteredPosts.length === 1
                                         ? "story"
@@ -305,14 +305,14 @@ export const TagPage = () => {
                     <section className="border-b border-border/60 py-12 sm:py-14 lg:py-16">
                         <div className="mb-6 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     Featured
                                 </span>
 
                                 <span className="h-px w-8 bg-border" />
                             </div>
 
-                            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                 Most loved in #{tag}
                             </span>
                         </div>
@@ -336,7 +336,7 @@ export const TagPage = () => {
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent opacity-70" />
 
                                 <div className="absolute left-5 top-5">
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white backdrop-blur-md">
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-white backdrop-blur-md">
                                         <span className="size-1.5 rounded-full bg-primary" />
                                         Featured story
                                     </span>
@@ -352,7 +352,7 @@ export const TagPage = () => {
                                         className="size-7 rounded-full object-cover ring-1 ring-border"
                                     />
 
-                                    <span className="text-[10px] font-semibold">
+                                    <span className="text-xs font-semibold">
                                         {heroPost.author.username}
                                     </span>
 
@@ -360,7 +360,7 @@ export const TagPage = () => {
                                         ·
                                     </span>
 
-                                    <span className="font-mono text-[9px] text-muted-foreground">
+                                    <span className="font-mono text-[11px] text-muted-foreground">
                                         {new Date(
                                             heroPost.createdAt
                                         ).toLocaleDateString("en-US", {
@@ -383,7 +383,7 @@ export const TagPage = () => {
                                         (t: string) => (
                                             <span
                                                 key={t}
-                                                className="text-[9px] font-medium text-muted-foreground"
+                                                className="text-[11px] font-medium text-muted-foreground"
                                             >
                                                 #{t}
                                             </span>
@@ -391,7 +391,7 @@ export const TagPage = () => {
                                     )}
                                 </div>
 
-                                <div className="mt-8 flex items-center gap-2 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-primary">
+                                <div className="mt-8 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     Read story
 
                                     <ArrowUpRight
@@ -413,7 +413,7 @@ export const TagPage = () => {
                     <div className="min-w-0">
                         <div className="flex items-end justify-between border-b border-border/60 pb-5">
                             <div>
-                                <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     The collection
                                 </p>
 
@@ -422,7 +422,7 @@ export const TagPage = () => {
                                 </h2>
                             </div>
 
-                            <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground sm:block">
+                            <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground sm:block">
                                 #{tag}
                             </span>
                         </div>
@@ -447,7 +447,7 @@ export const TagPage = () => {
                                 <div className="flex items-center gap-3">
                                     <div className="size-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
 
-                                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                         Finding more stories
                                     </span>
                                 </div>
@@ -458,7 +458,7 @@ export const TagPage = () => {
                                     <div className="flex items-center gap-3">
                                         <span className="h-px w-8 bg-border" />
 
-                                        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                                        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                             End of the collection
                                         </span>
 
@@ -478,7 +478,7 @@ export const TagPage = () => {
                             {trendingPosts.length > 0 && (
                                 <div className="border-t border-border pt-5">
                                     <div className="flex items-center justify-between">
-                                        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                             What's moving
                                         </p>
 
@@ -508,7 +508,7 @@ export const TagPage = () => {
                                                             {post.title}
                                                         </h3>
 
-                                                        <p className="mt-1.5 text-[9px] text-muted-foreground">
+                                                        <p className="mt-1.5 text-[11px] text-muted-foreground">
                                                             {
                                                                 post
                                                                     .author
@@ -526,7 +526,7 @@ export const TagPage = () => {
                             {/* Related */}
                             {relatedTags.length > 0 && (
                                 <div className="border-t border-border pt-5">
-                                    <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                         Explore further
                                     </p>
 
@@ -574,7 +574,7 @@ export const TagPage = () => {
                                     Follow the ideas that keep returning.
                                 </p>
 
-                                <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
+                                <p className="mt-3 text-xs leading-5 text-muted-foreground">
                                     The best topics rarely stay in one
                                     category.
                                 </p>

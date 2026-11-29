@@ -13,7 +13,7 @@ export const ConfirmDialog = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-md">
       <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card p-6 sm:p-7 shadow-2xl">
         <div className="mb-6">
-          <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary mb-2">
             Leaving the editor
           </p>
           <h2 className="font-serif text-2xl font-semibold text-foreground">

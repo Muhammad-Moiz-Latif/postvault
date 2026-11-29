@@ -201,13 +201,13 @@ export default function Login({
                                         PostVault
                                     </p>
 
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.25em] text-muted-foreground">
+                                    <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                         The Journal
                                     </p>
                                 </div>
                             </div>
 
-                            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                 Vol. I
                             </span>
                         </div>
@@ -218,7 +218,7 @@ export default function Login({
 
                         <header className="mb-10">
                             <div className="mb-5 flex items-center gap-3">
-                                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary">
+                                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     {isLogin ? greeting : "Begin writing"}
                                 </span>
 
@@ -256,7 +256,7 @@ export default function Login({
                             <button
                                 type="button"
                                 onClick={() => setLogin(true)}
-                                className={`relative pb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors ${isLogin
+                                className={`relative pb-3 text-sm font-semibold transition-colors ${isLogin
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:text-foreground"
                                     }`}
@@ -271,7 +271,7 @@ export default function Login({
                             <button
                                 type="button"
                                 onClick={() => setLogin(false)}
-                                className={`relative pb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors ${!isLogin
+                                className={`relative pb-3 text-sm font-semibold transition-colors ${!isLogin
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:text-foreground"
                                     }`}
@@ -303,7 +303,7 @@ export default function Login({
 
                             {/* EMAIL — ink-fill underline on focus */}
                             <div className="group">
-                                <label className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                <label className="mb-2 block text-[13px] font-medium text-muted-foreground">
                                     Email address
                                 </label>
 
@@ -318,7 +318,7 @@ export default function Login({
                                         {...register("email")}
                                         type="email"
                                         placeholder="you@example.com"
-                                        className={`peer w-full border-b bg-transparent py-3 pl-7 pr-2 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/35 ${errors.email
+                                        className={`peer w-full border-b bg-transparent py-3 pl-7 pr-2 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground ${errors.email
                                             ? "border-destructive"
                                             : "border-border"
                                             }`}
@@ -330,7 +330,7 @@ export default function Login({
                                 </div>
 
                                 {errors.email && (
-                                    <p className="mt-2 font-mono text-[9px] text-destructive">
+                                    <p className="mt-2 font-mono text-[11px] text-destructive">
                                         {errors.email.message}
                                     </p>
                                 )}
@@ -338,7 +338,7 @@ export default function Login({
 
                             {/* PASSWORD — ink-fill underline on focus */}
                             <div className="group">
-                                <label className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                <label className="mb-2 block text-[13px] font-medium text-muted-foreground">
                                     Password
                                 </label>
 
@@ -353,7 +353,7 @@ export default function Login({
                                         {...register("password")}
                                         type={isVisible ? "text" : "password"}
                                         placeholder="••••••••"
-                                        className={`peer w-full border-b bg-transparent py-3 pl-7 pr-9 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/35 ${errors.password
+                                        className={`peer w-full border-b bg-transparent py-3 pl-7 pr-9 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground ${errors.password
                                             ? "border-destructive"
                                             : "border-border"
                                             }`}
@@ -379,7 +379,7 @@ export default function Login({
                                 </div>
 
                                 {errors.password && (
-                                    <p className="mt-2 font-mono text-[9px] text-destructive">
+                                    <p className="mt-2 font-mono text-[11px] text-destructive">
                                         {errors.password.message}
                                     </p>
                                 )}
@@ -390,7 +390,7 @@ export default function Login({
                                 <button
                                     type="button"
                                     onClick={() => setReset(true)}
-                                    className="font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-primary"
+                                    className="text-[13px] text-muted-foreground transition-colors hover:text-primary"
                                 >
                                     Forgot password?
                                 </button>
@@ -402,7 +402,7 @@ export default function Login({
                                 disabled={isPending}
                                 className="group flex w-full items-center justify-between rounded-md border border-foreground bg-foreground px-5 py-4 text-background  transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 hover:cursor-pointer"
                             >
-                                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em]">
+                                <span className="text-sm font-semibold">
                                     {isPending
                                         ? "Entering..."
                                         : isLogin
@@ -421,7 +421,7 @@ export default function Login({
                             <div className="flex items-center gap-4 py-1">
                                 <div className="h-px flex-1 bg-border" />
 
-                                <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                     Or
                                 </span>
 
@@ -442,7 +442,7 @@ export default function Login({
                                     alt="Google"
                                 />
 
-                                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.15em]">
+                                <span className="text-[13px] font-medium">
                                     Continue with Google
                                 </span>
                             </button>
@@ -454,11 +454,11 @@ export default function Login({
 
                         <div className="mt-12 border-t border-border pt-5">
                             <div className="flex items-center justify-between">
-                                <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground/60">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground/60">
                                     PostVault
                                 </span>
 
-                                <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground/60">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground/60">
                                     {dateline}
                                 </span>
                             </div>

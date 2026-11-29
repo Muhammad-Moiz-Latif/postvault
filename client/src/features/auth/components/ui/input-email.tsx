@@ -60,7 +60,7 @@ export default function EnterEmail({ setReset }: { setReset: React.Dispatch<Reac
                 <div className="text-center mb-2">
                     <div className="flex items-center justify-center gap-2 mb-3">
                         <span className="size-1.5 rounded-full bg-primary" />
-                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary/80">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
                             Password Reset
                         </span>
                     </div>
@@ -83,7 +83,7 @@ export default function EnterEmail({ setReset }: { setReset: React.Dispatch<Reac
                 {/* Form */}
                 <form className="w-full mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
                     <div className="space-y-1.5">
-                        <label htmlFor="email" className="font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                        <label htmlFor="email" className="text-[13px] font-medium text-muted-foreground">
                             Email address
                         </label>
 
@@ -98,13 +98,13 @@ export default function EnterEmail({ setReset }: { setReset: React.Dispatch<Reac
                                 id="email"
                                 {...register("email")}
                                 placeholder="you@example.com"
-                                className={`w-full pl-9 pr-4 py-3 text-sm bg-background text-foreground font-sans outline-none transition-all border rounded-xl placeholder:text-muted-foreground/40 focus:border-primary focus:ring-2 focus:ring-primary/10 ${errors.email ? 'border-destructive' : 'border-border/60'
+                                className={`w-full pl-9 pr-4 py-3 text-sm bg-background text-foreground font-sans outline-none transition-all border rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 ${errors.email ? 'border-destructive' : 'border-border/60'
                                     }`}
                             />
                         </div>
 
                         {errors.email && (
-                            <p className="text-[10px] text-destructive font-sans">{errors.email.message}</p>
+                            <p className="text-xs text-destructive font-sans">{errors.email.message}</p>
                         )}
                     </div>
 
@@ -129,7 +129,7 @@ export default function EnterEmail({ setReset }: { setReset: React.Dispatch<Reac
 
                 {/* Back button */}
                 <button
-                    className="mt-6 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors group"
+                    className="mt-6 flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground transition-colors group"
                     onClick={() => setReset(prev => !prev)}
                 >
                     <MoveLeft size={13} className="transition-transform group-hover:-translate-x-0.5" />
@@ -143,7 +143,7 @@ export default function EnterEmail({ setReset }: { setReset: React.Dispatch<Reac
                     <span className="h-px flex-1 bg-border/40" />
                 </div>
 
-                <p className="mt-4 text-[9px] font-mono tracking-wider text-muted-foreground/30 text-center">
+                <p className="mt-4 text-[11px] font-mono tracking-wider text-muted-foreground/30 text-center">
                     PostVault · A calm place for your words
                 </p>
             </div>

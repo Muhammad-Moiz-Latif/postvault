@@ -1,4 +1,5 @@
 import {
+    Menu,
     Search,
     BellIcon,
     ChevronDown,
@@ -7,23 +8,33 @@ import {
 
 import { useAuth } from "../../../context/authContext";
 import { useUserProfile } from "../queries/useProfile";
+import { useSidebar } from "../../../context/sidebarContext";
 
 export function Navbar({ isOpen }: { isOpen: boolean }) {
     const { auth } = useAuth();
     const { data, isLoading, error } = useUserProfile(auth.user_id);
     const profile = data?.data;
+    const { setIsOpen } = useSidebar();
 
     return (
         <header
             className={`
                 fixed top-0 right-0 z-40 h-[72px]
                 border-b border-border/60
-                bg-background/92 backdrop-blur-xl
+                bg-background
                 transition-[left] duration-300 ease-out
-                ${isOpen ? "left-64" : "left-[72px]"}
+                left-0 ${isOpen ? "lg:left-64" : "lg:left-[72px]"}
             `}
         >
             <div className="flex h-full w-full items-center justify-between px-5 sm:px-7 lg:px-9">
+                <button
+                    onClick={() => setIsOpen(true)}
+                    className="-ml-2 mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-150 hover:bg-accent/55 lg:hidden"
+                    aria-label="Open menu"
+                >
+                    <Menu size={20} strokeWidth={1.6} />
+                </button>
+
                 {/* Search */}
                 <div className="relative w-full max-w-[460px]">
                     <Search
@@ -40,7 +51,7 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                             bg-transparent pl-7 pr-3
                             font-sans text-[13px] text-foreground outline-none
                             transition-colors duration-200
-                            placeholder:text-muted-foreground/55
+                            placeholder:text-muted-foreground
                             focus:border-primary
                         "
                     />
@@ -52,7 +63,7 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                         className="
                             group relative flex size-9 items-center justify-center
                             rounded-full text-muted-foreground
-                            transition-all duration-200
+                            transition-colors duration-150
                             hover:bg-accent/55 hover:text-foreground
                         "
                         aria-label="Notifications"
@@ -60,18 +71,17 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                         <BellIcon
                             size={17}
                             strokeWidth={1.6}
-                            className="transition-transform duration-200 group-hover:-rotate-6"
+                            
                         />
 
-                        <span className="absolute right-[7px] top-[7px] size-[5px] rounded-full bg-primary ring-2 ring-background" />
                     </button>
 
                     <div className="mx-2 h-6 w-px bg-border/70" />
 
                     {isLoading ? (
                         <div className="flex items-center gap-2.5 px-2">
-                            <div className="size-8 animate-pulse rounded-full bg-muted" />
-                            <div className="hidden h-3 w-20 animate-pulse rounded-sm bg-muted sm:block" />
+                            <div className="skeleton size-8 !rounded-full" />
+                            <div className="skeleton hidden h-3 w-20 sm:block" />
                         </div>
                     ) : error ? (
                         <div className="flex items-center gap-2 px-2 text-muted-foreground">
@@ -100,11 +110,11 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                             />
 
                             <div className="hidden min-w-0 flex-col sm:flex">
-                                <span className="max-w-[120px] truncate font-serif text-[13px] leading-tight text-foreground">
+                                <span className="max-w-[120px] truncate text-[13px] font-semibold leading-tight text-foreground">
                                     {profile?.username}
                                 </span>
 
-                                <span className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                                <span className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                     Account
                                 </span>
                             </div>
@@ -112,7 +122,7 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                             <ChevronDown
                                 size={14}
                                 strokeWidth={1.5}
-                                className="text-muted-foreground transition-transform duration-200 group-hover:translate-y-px group-hover:text-foreground"
+                                className="text-muted-foreground transition-colors duration-150 group-hover:text-foreground"
                             />
                         </button>
                     )}

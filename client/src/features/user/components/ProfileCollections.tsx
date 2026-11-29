@@ -39,7 +39,7 @@ function EmptyState({ eyebrow, emptyIcon, emptyTitle, emptyDescription }: Collec
                 {emptyIcon}
             </div>
 
-            <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted-foreground">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                 {eyebrow}
             </p>
 
@@ -58,7 +58,7 @@ function SectionHeader({ eyebrow, title, description }: Pick<CollectionHeaderPro
     return (
         <div className="flex flex-col justify-between gap-4 border-b border-border/60 py-7 sm:flex-row sm:items-end">
             <div>
-                <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                     {eyebrow}
                 </p>
 
@@ -136,13 +136,13 @@ export function PostCollection({
                                                 className="size-6 rounded-full object-cover ring-1 ring-border"
                                             />
 
-                                            <span className="text-[10px] font-semibold text-foreground">
+                                            <span className="text-xs font-semibold text-foreground">
                                                 {postAuthor.username}
                                             </span>
 
                                             <span className="text-muted-foreground/35">·</span>
 
-                                            <span className="text-[9px] font-mono text-muted-foreground">
+                                            <span className="text-[11px] font-mono text-muted-foreground">
                                                 {formatDate(date)}
                                             </span>
                                         </div>
@@ -156,7 +156,7 @@ export function PostCollection({
                                                 <Bookmark size={12} className="text-primary" fill="currentColor" />
                                             )}
 
-                                            <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-muted-foreground">
+                                            <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-muted-foreground">
                                                 {liked ? "Liked" : "Saved"} {formatDate(date)}
                                             </span>
                                         </div>
@@ -174,13 +174,13 @@ export function PostCollection({
                                         {post.tags?.slice(0, 2).map((tag) => (
                                             <span
                                                 key={tag}
-                                                className="rounded-full bg-muted/70 px-2.5 py-1 text-[9px] font-medium text-muted-foreground"
+                                                className="rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
                                             >
                                                 #{tag}
                                             </span>
                                         ))}
 
-                                        <span className="ml-auto hidden items-center gap-1 text-[9px] font-mono uppercase tracking-[0.16em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
+                                        <span className="ml-auto hidden items-center gap-1 text-[11px] font-mono uppercase tracking-[0.12em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
                                             Read
                                             <ArrowUpRight size={11} />
                                         </span>
@@ -268,7 +268,7 @@ export function PeopleCollection({
                                 {person.username}
                             </h3>
 
-                            <p className="mt-1 text-[10px] font-mono text-muted-foreground">
+                            <p className="mt-1 text-xs font-mono text-muted-foreground">
                                 {dateLabel}{" "}
                                 {new Date(person.followedOn).toLocaleDateString("en-US", {
                                     month: "short",
@@ -278,7 +278,7 @@ export function PeopleCollection({
                             </p>
                         </div>
 
-                        <span className="hidden items-center gap-1 text-[9px] font-mono uppercase tracking-[0.16em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
+                        <span className="hidden items-center gap-1 text-[11px] font-mono uppercase tracking-[0.12em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
                             Visit
                             <ArrowUpRight size={11} />
                         </span>

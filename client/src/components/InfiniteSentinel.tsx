@@ -28,7 +28,7 @@ export function InfiniteSentinel({ hasNextPage, isFetchingNextPage, fetchNextPag
             ) : (
                 <button
                     onClick={() => fetchNextPage()}
-                    className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
+                    className="font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-primary"
                 >
                     Load more
                 </button>

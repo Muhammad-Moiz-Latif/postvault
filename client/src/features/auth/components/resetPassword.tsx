@@ -103,7 +103,7 @@ export const ResetPassword = () => {
                 {/* Back button */}
                 <button
                     onClick={() => navigate('/auth')}
-                    className="mb-6 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 hover:text-foreground transition-colors group"
+                    className="mb-6 flex items-center gap-2 text-[13px] text-muted-foreground/60 hover:text-foreground transition-colors group"
                 >
                     <ArrowRight size={13} className="rotate-180 transition-transform group-hover:-translate-x-0.5" />
                     Back to login
@@ -133,7 +133,7 @@ export const ResetPassword = () => {
                             <div className="text-center space-y-4">
                                 <div className="flex items-center justify-center gap-2">
                                     <CheckCircle2 size={20} className="text-emerald-500" />
-                                    <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-emerald-600 dark:text-emerald-400">
+                                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
                                         Password reset
                                     </span>
                                 </div>
@@ -153,7 +153,7 @@ export const ResetPassword = () => {
                                 <div className="text-center mb-6">
                                     <div className="flex items-center justify-center gap-2 mb-3">
                                         <span className="size-1.5 rounded-full bg-primary" />
-                                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary/80">
+                                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
                                             Reset Password
                                         </span>
                                     </div>
@@ -177,7 +177,7 @@ export const ResetPassword = () => {
                                 <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)}>
                                     {/* Password */}
                                     <div className="space-y-1.5">
-                                        <label htmlFor="password" className="font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                        <label htmlFor="password" className="text-[13px] font-medium text-muted-foreground">
                                             New password
                                         </label>
 
@@ -193,13 +193,13 @@ export const ResetPassword = () => {
                                                 type="password"
                                                 {...register("password")}
                                                 placeholder="Enter your new password"
-                                                className={`w-full pl-9 pr-4 py-3 text-sm bg-background text-foreground font-sans outline-none transition-all border rounded-xl placeholder:text-muted-foreground/40 focus:border-primary focus:ring-2 focus:ring-primary/10 ${errors.password ? 'border-destructive' : 'border-border/60'
+                                                className={`w-full pl-9 pr-4 py-3 text-sm bg-background text-foreground font-sans outline-none transition-all border rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 ${errors.password ? 'border-destructive' : 'border-border/60'
                                                     }`}
                                             />
                                         </div>
 
                                         {errors.password && (
-                                            <p className="text-[10px] text-destructive font-sans">{errors.password.message}</p>
+                                            <p className="text-xs text-destructive font-sans">{errors.password.message}</p>
                                         )}
 
                                         {/* Password strength indicator */}
@@ -207,7 +207,7 @@ export const ResetPassword = () => {
                                             <div className="flex items-center gap-2 mt-1">
                                                 <div className={`flex-1 h-1 rounded-full transition-colors ${isPasswordValid ? 'bg-emerald-500' : 'bg-muted'
                                                     }`} />
-                                                <span className="text-[8px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60">
+                                                <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-muted-foreground/60">
                                                     {isPasswordValid ? 'Strong' : '8+ characters required'}
                                                 </span>
                                             </div>
@@ -216,7 +216,7 @@ export const ResetPassword = () => {
 
                                     {/* Confirm Password */}
                                     <div className="space-y-1.5">
-                                        <label htmlFor="confirm_password" className="font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                        <label htmlFor="confirm_password" className="text-[13px] font-medium text-muted-foreground">
                                             Confirm password
                                         </label>
 
@@ -232,20 +232,20 @@ export const ResetPassword = () => {
                                                 type="password"
                                                 {...register("confirm_password")}
                                                 placeholder="Confirm your password"
-                                                className={`w-full pl-9 pr-4 py-3 text-sm bg-background text-foreground font-sans outline-none transition-all border rounded-xl placeholder:text-muted-foreground/40 focus:border-primary focus:ring-2 focus:ring-primary/10 ${errors.confirm_password ? 'border-destructive' : 'border-border/60'
+                                                className={`w-full pl-9 pr-4 py-3 text-sm bg-background text-foreground font-sans outline-none transition-all border rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 ${errors.confirm_password ? 'border-destructive' : 'border-border/60'
                                                     }`}
                                             />
                                         </div>
 
                                         {errors.confirm_password && (
-                                            <p className="text-[10px] text-destructive font-sans">{errors.confirm_password.message}</p>
+                                            <p className="text-xs text-destructive font-sans">{errors.confirm_password.message}</p>
                                         )}
 
                                         {/* Password match indicator */}
                                         {confirmPassword && doPasswordsMatch && (
                                             <div className="flex items-center gap-2 mt-1">
                                                 <CheckCircle2 size={12} className="text-emerald-500" />
-                                                <span className="text-[8px] font-mono uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+                                                <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
                                                     Passwords match
                                                 </span>
                                             </div>
@@ -280,7 +280,7 @@ export const ResetPassword = () => {
                             <span className="h-px flex-1 bg-border/40" />
                         </div>
 
-                        <p className="mt-4 text-[9px] font-mono tracking-wider text-muted-foreground/30 text-center">
+                        <p className="mt-4 text-[11px] font-mono tracking-wider text-muted-foreground/30 text-center">
                             PostVault · A calm place for your words
                         </p>
                     </div>

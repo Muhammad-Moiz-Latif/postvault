@@ -1,16 +1,85 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
 @import "tailwindcss";
+
+/* ── Self-hosted fonts ────────────────────────────────────────────
+   Newsreader  - display + long-form reading (variable: weight + optical size)
+   Schibsted Grotesk - interface text (variable weight; drawn for a newsroom)
+   IBM Plex Mono - small labels, numerals, metadata
+   Only the Latin subsets are fetched until a glyph outside them is used. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/newsreader-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/newsreader-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/newsreader-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/newsreader-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 #root,
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.5;
   font-weight: 400;
   height: 100%;
   width: 100%;
 
-  color: rgba(0, 0, 0, 0.87);
-  background-color: #ffffff;
+  color: var(--foreground);
+  background-color: var(--background);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -25,6 +94,7 @@ body {
   scrollbar-gutter: stable;
 }
 
+/* Headings: serif, balanced line breaks, optical sizing handled by the font. */
 h1,
 h2,
 h3,
@@ -33,12 +103,17 @@ h5,
 h6 {
   font-family: var(--font-serif);
   letter-spacing: -0.02em;
+  text-wrap: balance;
+  font-optical-sizing: auto;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 body {
   font-family: var(--font-sans);
 }
-
 
 :root {
   --background: #F5F1E8;
@@ -78,9 +153,14 @@ body {
   --sidebar-border: #D6CEC1;
   --sidebar-ring: #A9563A;
 
-  --font-sans: "Source Sans 3", sans-serif;
-  --font-serif: "Playfair Display", serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Motion: strong ease-out for anything entering or responding, ease-in-out
+     only for things that move across the screen. Never ease-in. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --radius: 0.65rem;
 
@@ -235,11 +315,11 @@ body {
 
 @layer utilities {
   .animate-slide-left {
-    animation: slide-left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: slide-left 0.6s var(--ease-out) both;
   }
 
   .animate-slide-down {
-    animation: slide-down 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: slide-down 0.5s var(--ease-out) both;
   }
 }
 
@@ -298,7 +378,7 @@ body {
 }
 
 .animate-fadeUp {
-  animation: fadeUp .9s ease forwards;
+  animation: fadeUp .7s var(--ease-out) forwards;
 }
 
 .animate-lineReveal {
@@ -317,7 +397,6 @@ body {
 [data-sonner-toast] {
   background: var(--card) !important;
   border: 1px solid var(--border) !important;
-  border-left: 3px solid var(--muted-foreground) !important;
   border-radius: var(--radius) !important;
   padding: 0.9rem 1.15rem !important;
   box-shadow: var(--shadow-lg) !important;
@@ -331,7 +410,7 @@ body {
 
 /* Success */
 [data-sonner-toast][data-type="success"] {
-  border-left-color: var(--primary) !important;
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border)) !important;
 }
 
 [data-sonner-toast][data-type="success"] [data-icon] {
@@ -346,7 +425,7 @@ body {
 
 /* Error */
 [data-sonner-toast][data-type="error"] {
-  border-left-color: var(--destructive) !important;
+  border-color: color-mix(in oklab, var(--destructive) 50%, var(--border)) !important;
 }
 
 [data-sonner-toast][data-type="error"] [data-icon] {
@@ -361,7 +440,7 @@ body {
 
 /* Warning */
 [data-sonner-toast][data-type="warning"] {
-  border-left-color: #C9962E !important;
+  border-color: color-mix(in oklab, #C9962E 50%, var(--border)) !important;
 }
 
 [data-sonner-toast][data-type="warning"] [data-icon] svg {
@@ -370,7 +449,7 @@ body {
 
 /* Info */
 [data-sonner-toast][data-type="info"] {
-  border-left-color: var(--muted-foreground) !important;
+  border-color: var(--border) !important;
 }
 
 /* Content layout */
@@ -439,4 +518,130 @@ body {
   background: var(--secondary) !important;
   color: var(--secondary-foreground) !important;
   border: 1px solid var(--border) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+  BASE INTERACTION LAYER
+  Browser surfaces that would otherwise ship with defaults, plus the
+  shared motion vocabulary (press, skeleton, enter).
+  ══════════════════════════════════════════════════════════════ */
+
+::selection {
+  background: color-mix(in oklab, var(--primary) 24%, transparent);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+}
+
+input,
+textarea {
+  caret-color: var(--primary);
+}
+
+@layer base {
+  /* Every pressable thing answers the press. `scale` composes with Tailwind's
+     translate/rotate utilities instead of overwriting them. */
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    scale: 0.97;
+  }
+
+  button {
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/* Tabular figures for counts, dates and stats so numbers don't jitter. */
+.tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ── Skeleton: stands in for content while it loads ───────────── */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.skeleton {
+  border-radius: var(--radius-md);
+  background-color: var(--muted);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--card) 70%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* ── Enter: one short, staggered entrance for lists that load in ─ */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.enter {
+  animation: enter 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 7) * 55ms);
+}
+
+/* ── Pop: small menus grow from the corner they hang off ───────── */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.pop-in {
+  animation: pop-in 150ms var(--ease-out) both;
+}
+
+/* ── Reading typography for post bodies ───────────────────────── */
+.post-body {
+  font-family: var(--font-serif);
+  font-size: clamp(1.1875rem, 1.12rem + 0.3vw, 1.3125rem);
+  line-height: 1.72;
+  font-feature-settings: "onum", "kern", "liga";
+  color: color-mix(in oklab, var(--foreground) 94%, var(--background));
+  max-width: 66ch;
+  hanging-punctuation: first;
+}
+
+.post-body > * + * {
+  margin-top: 1.15em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation-name: enter-fade;
+    animation-delay: 0ms;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+
+  .pop-in {
+    animation: enter-fade 150ms ease both;
+  }
+
+  button:not(:disabled):active {
+    scale: 1;
+  }
+}
+
+@keyframes enter-fade {
+  from { opacity: 0; }
 }

@@ -31,7 +31,7 @@ export function SavedPosts() {
                     <div className="mx-auto mb-5 size-12 rounded-full border border-destructive/20 bg-destructive/8 flex items-center justify-center">
                         <BookmarkX size={20} className="text-destructive" />
                     </div>
-                    <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-destructive mb-2">Library error</p>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-destructive mb-2">Library error</p>
                     <h3 className="font-serif text-2xl font-semibold text-foreground mb-2">
                         We couldn't open your library.
                     </h3>
@@ -54,7 +54,7 @@ export function SavedPosts() {
                         <span className="size-9 rounded-full bg-primary/10 flex items-center justify-center">
                             <Bookmark size={16} className="text-primary" fill="currentColor" />
                         </span>
-                        <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-primary">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary">
                             Your reading room
                         </span>
                     </div>
@@ -73,14 +73,14 @@ export function SavedPosts() {
                             <div className="flex items-center gap-5 pb-1">
                                 <div>
                                     <p className="font-serif text-2xl text-foreground leading-none">{savedPosts.length}</p>
-                                    <p className="mt-1 text-[9px] uppercase tracking-[0.15em] font-mono text-muted-foreground">
+                                    <p className="mt-1 text-[11px] uppercase tracking-[0.12em] font-mono text-muted-foreground">
                                         {savedPosts.length === 1 ? "Story" : "Stories"}
                                     </p>
                                 </div>
                                 <div className="h-8 w-px bg-border" />
                                 <div>
                                     <p className="font-serif text-2xl text-foreground leading-none">{authorCount}</p>
-                                    <p className="mt-1 text-[9px] uppercase tracking-[0.15em] font-mono text-muted-foreground">
+                                    <p className="mt-1 text-[11px] uppercase tracking-[0.12em] font-mono text-muted-foreground">
                                         {authorCount === 1 ? "Author" : "Authors"}
                                     </p>
                                 </div>
@@ -94,7 +94,7 @@ export function SavedPosts() {
                         <div className="mx-auto mb-6 size-14 rounded-full border border-border bg-card flex items-center justify-center">
                             <BookOpen size={21} className="text-primary" strokeWidth={1.5} />
                         </div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground mb-3">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-3">
                             Your shelf is empty
                         </p>
                         <h2 className="font-serif text-3xl font-semibold text-foreground mb-3">
@@ -114,10 +114,10 @@ export function SavedPosts() {
                 ) : (
                     <section>
                         <div className="flex items-center justify-between border-b border-border/60 pb-3 mb-1">
-                            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                 Recently saved
                             </span>
-                            <span className="text-[10px] text-muted-foreground font-mono">
+                            <span className="text-xs text-muted-foreground font-mono">
                                 {savedPosts.length.toString().padStart(2, "0")}{hasNextPage ? "+" : ""} entries
                             </span>
                         </div>
@@ -148,7 +148,7 @@ export function SavedPosts() {
                                                     {post.author.username}
                                                 </span>
                                                 <span className="text-muted-foreground">·</span>
-                                                <span className="text-[10px] text-muted-foreground font-mono">
+                                                <span className="text-xs text-muted-foreground font-mono">
                                                     {new Date(post.publishedAt).toLocaleDateString("en-US", {
                                                         month: "short",
                                                         day: "numeric",
@@ -169,26 +169,26 @@ export function SavedPosts() {
                                                 {post.tags?.slice(0, 3).map((tag, idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="text-[10px] font-mono text-muted-foreground bg-muted/70 rounded-full px-2.5 py-1"
+                                                        className="text-xs font-mono text-muted-foreground bg-muted/70 rounded-full px-2.5 py-1"
                                                     >
                                                         #{tag}
                                                     </span>
                                                 ))}
                                                 {post.tags && post.tags.length > 3 && (
-                                                    <span className="text-[10px] font-mono text-muted-foreground">
+                                                    <span className="text-xs font-mono text-muted-foreground">
                                                         +{post.tags.length - 3}
                                                     </span>
                                                 )}
 
-                                                <span className="text-[10px] text-muted-foreground font-mono">
+                                                <span className="text-xs text-muted-foreground font-mono">
                                                     ·
                                                 </span>
 
-                                                <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
+                                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-mono">
                                                     <Heart size={11} />
                                                     {post.likes}
                                                 </span>
-                                                <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
+                                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-mono">
                                                     <MessageCircle size={11} />
                                                     {post.comments}
                                                 </span>
@@ -210,7 +210,7 @@ export function SavedPosts() {
                                     </div>
 
                                     <div className="mt-5 flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-[0.15em] text-primary">
+                                        <span className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-[0.12em] text-primary">
                                             Read story
                                             <ArrowUpRight size={12} />
                                         </span>

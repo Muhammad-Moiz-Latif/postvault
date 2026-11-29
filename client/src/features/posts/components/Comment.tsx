@@ -116,7 +116,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
     }
 
     return (
-        <div className={depth > 0 ? "ml-5 sm:ml-12 pl-4 sm:pl-6 border-l border-primary/20" : ""}>
+        <div className={depth > 0 ? "ml-5 sm:ml-12 pl-4 sm:pl-6 border-l border-border" : ""}>
             <div className="flex gap-3.5">
                 <img loading="lazy" decoding="async"
                     src={comment.author.img}
@@ -131,7 +131,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                                 <span className="font-sans text-xs sm:text-sm font-semibold text-foreground">
                                     {comment.author.username}
                                 </span>
-                                <span className="text-[10px] text-muted-foreground font-mono">
+                                <span className="text-[13px] text-muted-foreground">
                                     {formatDate(comment.createdAt)}
                                 </span>
                             </div>
@@ -153,13 +153,13 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                                             className="fixed inset-0 z-10"
                                             onClick={() => setShowActions(false)}
                                         />
-                                        <div className="absolute right-0 top-9 z-20 w-32 overflow-hidden rounded-xl border border-border/70 bg-card shadow-xl">
+                                        <div className="pop-in absolute right-0 top-9 z-20 w-36 origin-top-right overflow-hidden rounded-xl border border-border bg-card shadow-lg">
                                             <button
                                                 onClick={() => {
                                                     setIsEdit(true);
                                                     setShowActions(false);
                                                 }}
-                                                className="w-full px-4 py-2.5 text-left text-xs font-sans hover:bg-muted transition-colors"
+                                                className="w-full px-4 py-2.5 text-left text-sm hover:bg-muted transition-colors duration-150"
                                             >
                                                 Edit
                                             </button>
@@ -168,7 +168,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                                                     handleDeleteComment();
                                                     setShowActions(false);
                                                 }}
-                                                className="w-full px-4 py-2.5 text-left text-xs font-sans text-destructive hover:bg-destructive/8 transition-colors"
+                                                className="w-full px-4 py-2.5 text-left text-sm text-destructive hover:bg-destructive/10 transition-colors duration-150"
                                             >
                                                 {deleting ? "Deleting..." : "Delete"}
                                             </button>
@@ -208,7 +208,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                             </div>
                         </div>
                     ) : (
-                        <p className="font-sans text-sm leading-7 text-foreground/90 whitespace-pre-wrap mb-3">
+                        <p className="text-[15px] leading-[1.65] text-foreground/90 whitespace-pre-wrap mb-3">
                             {comment.text}
                         </p>
                     )}
@@ -234,7 +234,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                                     />
                                 </span>
                                 <span
-                                    className={`text-[11px] font-sans font-semibold ${comment.likedByMe ? "text-primary" : "text-muted-foreground"
+                                    className={`tnum text-[13px] font-semibold ${comment.likedByMe ? "text-primary" : "text-muted-foreground"
                                         }`}
                                 >
                                     {comment.likes}
@@ -244,14 +244,14 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                             {canReply && (
                                 <button
                                     onClick={() => setIsReplying(!isReplying)}
-                                    className="text-[11px] font-sans font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                                    className="text-[13px] font-semibold text-muted-foreground hover:text-foreground transition-colors duration-150"
                                 >
                                     {isReplying ? "Cancel" : "Reply"}
                                 </button>
                             )}
 
                             {comment.replies?.length > 0 && (
-                                <span className="text-[10px] font-mono text-muted-foreground">
+                                <span className="text-[13px] text-muted-foreground">
                                     {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}
                                 </span>
                             )}
@@ -265,7 +265,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
                                 onChange={(e) => setReplyText(e.target.value)}
                                 placeholder="Write a reply..."
                                 rows={3}
-                                className="w-full bg-transparent text-sm leading-relaxed font-sans text-foreground placeholder:text-muted-foreground/60 resize-none outline-none"
+                                className="w-full bg-transparent text-sm leading-relaxed font-sans text-foreground placeholder:text-muted-foreground resize-none outline-none"
                             />
                             <div className="mt-2 pt-2 border-t border-border/50 flex justify-end">
                                 <button

@@ -101,7 +101,7 @@ export const VerifyEmail = ({
                             </div>
                         </div>
                         <div className="flex items-center justify-center gap-2">
-                            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-emerald-600 dark:text-emerald-400">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
                                 Verified
                             </span>
                         </div>
@@ -129,7 +129,7 @@ export const VerifyEmail = ({
                         <div className="text-center mb-6">
                             <div className="flex items-center justify-center gap-2 mb-3">
                                 <span className="size-1.5 rounded-full bg-primary" />
-                                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary/80">
+                                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
                                     Verify Email
                                 </span>
                             </div>
@@ -186,14 +186,14 @@ export const VerifyEmail = ({
                             </InputOTP>
 
                             {/* OTP hint */}
-                            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60 font-mono">
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground/60 font-mono">
                                 <span>Enter the 6-digit code</span>
                                 <span className="size-1 rounded-full bg-muted-foreground/30" />
                                 <span>Check your spam folder if you don't see it</span>
                             </div>
 
                             {/* Resend hint */}
-                            <p className="text-[10px] text-muted-foreground/40 font-mono">
+                            <p className="text-xs text-muted-foreground/40 font-mono">
                                 Didn't receive the code? Check your spam or try again.
                             </p>
 
@@ -226,7 +226,7 @@ export const VerifyEmail = ({
                     <span className="h-px flex-1 bg-border/40" />
                 </div>
 
-                <p className="mt-4 text-[9px] font-mono tracking-wider text-muted-foreground/30 text-center">
+                <p className="mt-4 text-[11px] font-mono tracking-wider text-muted-foreground/30 text-center">
                     PostVault · A calm place for your words
                 </p>
             </div>

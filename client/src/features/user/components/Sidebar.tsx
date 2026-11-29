@@ -99,8 +99,8 @@ export function SideBar({
                 overflow-hidden
                 border-r border-border/60
                 bg-sidebar
-                transition-[width] duration-300 ease-out
-                ${isOpen ? "w-64" : "w-[72px]"}
+                transition-[width,transform] duration-300 ease-out
+                ${isOpen ? "w-64 max-lg:shadow-2xl" : "w-[72px] max-lg:-translate-x-full"}
             `}
         >
             {/* Identity */}
@@ -126,15 +126,15 @@ export function SideBar({
 
                             {isLoading ? (
                                 <div className="flex min-w-0 flex-col gap-1.5">
-                                    <div className="h-3 w-20 animate-pulse rounded-sm bg-muted" />
-                                    <div className="h-2.5 w-28 animate-pulse rounded-sm bg-muted" />
+                                    <div className="skeleton h-3 w-20" />
+                                    <div className="skeleton h-2.5 w-28" />
                                 </div>
                             ) : error ? (
                                 <div className="min-w-0">
                                     <p className="font-serif text-[15px] leading-tight text-foreground">
                                         User
                                     </p>
-                                    <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                                         Profile unavailable
                                     </p>
                                 </div>
@@ -143,7 +143,7 @@ export function SideBar({
                                     <p className="truncate font-serif text-[15px] leading-tight text-foreground">
                                         {user?.username}
                                     </p>
-                                    <p className="mt-0.5 truncate text-[10px] tracking-wide text-muted-foreground">
+                                    <p className="mt-0.5 truncate text-xs tracking-wide text-muted-foreground">
                                         {user?.email}
                                     </p>
                                 </div>
@@ -176,15 +176,14 @@ export function SideBar({
                     className={`
                         group relative flex h-10 items-center rounded-md
                         bg-primary text-primary-foreground
-                        shadow-xs transition-all duration-200
-                        hover:-translate-y-px hover:bg-primary/90 hover:shadow-sm
-                        active:translate-y-0 active:shadow-xs
+                        shadow-xs transition-colors duration-150
+                        hover:bg-primary/90
                         ${isOpen ? "justify-between px-3.5" : "justify-center"}
                     `}
                 >
                     {isOpen ? (
                         <>
-                            <span className="font-serif text-[14px] tracking-wide">
+                            <span className="text-[14px] font-medium">
                                 Write something
                             </span>
                             <SquarePlus size={17} strokeWidth={1.8} />
@@ -207,7 +206,7 @@ export function SideBar({
                 `}
             >
                 {isOpen && (
-                    <div className="mb-2 px-2.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70">
+                    <div className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
                         Library
                     </div>
                 )}
@@ -224,20 +223,16 @@ export function SideBar({
                                 className={({ isActive }) => `
                                     group relative flex h-10 items-center rounded-md
                                     text-[13px] font-medium
-                                    transition-all duration-150
+                                    transition-colors duration-150
                                     ${isOpen ? "gap-3 px-2.5" : "justify-center"}
                                     ${isActive
-                                        ? "bg-accent/55 text-foreground"
+                                        ? "bg-accent text-foreground"
                                         : "text-muted-foreground hover:bg-accent/35 hover:text-foreground"
                                     }
                                 `}
                             >
                                 {({ isActive }) => (
                                     <>
-                                        {isActive && (
-                                            <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />
-                                        )}
-
                                         <Icon
                                             size={17}
                                             strokeWidth={isActive ? 2 : 1.7}
@@ -261,7 +256,7 @@ export function SideBar({
                 {/* Writing */}
                 <div className="mt-7">
                     {isOpen && (
-                        <div className="mb-2 px-2.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70">
+                        <div className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
                             Writing
                         </div>
                     )}
@@ -283,10 +278,6 @@ export function SideBar({
                         >
                             {({ isActive }) => (
                                 <>
-                                    {(isActive || isPostsActive) && (
-                                        <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />
-                                    )}
-
                                     <FileText
                                         size={17}
                                         strokeWidth={isActive || isPostsActive ? 2 : 1.7}

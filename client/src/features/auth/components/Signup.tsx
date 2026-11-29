@@ -180,13 +180,13 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                         PostVault
                                     </p>
 
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.25em] text-muted-foreground">
+                                    <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                         The Journal
                                     </p>
                                 </div>
                             </div>
 
-                            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                 Vol. I
                             </span>
                         </div>
@@ -197,7 +197,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
 
                         <header className="mb-9">
                             <div className="mb-5 flex items-center gap-3">
-                                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary">
+                                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     Begin writing
                                 </span>
 
@@ -223,7 +223,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                             <button
                                 type="button"
                                 onClick={() => setLogin(true)}
-                                className={`relative pb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors ${isLogin
+                                className={`relative pb-3 text-sm font-semibold transition-colors ${isLogin
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:text-foreground"
                                     }`}
@@ -238,7 +238,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                             <button
                                 type="button"
                                 onClick={() => setLogin(false)}
-                                className={`relative pb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors ${!isLogin
+                                className={`relative pb-3 text-sm font-semibold transition-colors ${!isLogin
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:text-foreground"
                                     }`}
@@ -284,14 +284,14 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                 </label>
 
                                 <div>
-                                    <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-foreground">
+                                    <p className="text-[13px] font-medium text-foreground">
                                         Add a photo
                                     </p>
                                     <p className="mt-1 text-xs text-muted-foreground">
                                         This helps others recognize you
                                     </p>
                                     {errors.image && (
-                                        <p className="mt-1 font-mono text-[9px] text-destructive">{errors.image.message}</p>
+                                        <p className="mt-1 font-mono text-[11px] text-destructive">{errors.image.message}</p>
                                     )}
                                 </div>
                             </div>
@@ -299,7 +299,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                             {/* USERNAME + EMAIL — ink-fill underline on focus */}
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="group">
-                                    <label className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                    <label className="mb-2 block text-[13px] font-medium text-muted-foreground">
                                         Username
                                     </label>
 
@@ -308,7 +308,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                             {...register("username")}
                                             type="text"
                                             placeholder="johndoe"
-                                            className={`peer w-full border-b bg-transparent py-3 pr-2 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/35 ${errors.username ? "border-destructive" : "border-border"
+                                            className={`peer w-full border-b bg-transparent py-3 pr-2 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground ${errors.username ? "border-destructive" : "border-border"
                                                 }`}
                                         />
 
@@ -318,12 +318,12 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                     </div>
 
                                     {errors.username && (
-                                        <p className="mt-2 font-mono text-[9px] text-destructive">{errors.username.message}</p>
+                                        <p className="mt-2 font-mono text-[11px] text-destructive">{errors.username.message}</p>
                                     )}
                                 </div>
 
                                 <div className="group">
-                                    <label className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                    <label className="mb-2 block text-[13px] font-medium text-muted-foreground">
                                         Email
                                     </label>
 
@@ -332,7 +332,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                             {...register("email")}
                                             type="email"
                                             placeholder="you@example.com"
-                                            className={`peer w-full border-b bg-transparent py-3 pr-2 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/35 ${errors.email ? "border-destructive" : "border-border"
+                                            className={`peer w-full border-b bg-transparent py-3 pr-2 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground ${errors.email ? "border-destructive" : "border-border"
                                                 }`}
                                         />
 
@@ -342,7 +342,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                     </div>
 
                                     {errors.email && (
-                                        <p className="mt-2 font-mono text-[9px] text-destructive">{errors.email.message}</p>
+                                        <p className="mt-2 font-mono text-[11px] text-destructive">{errors.email.message}</p>
                                     )}
                                 </div>
                             </div>
@@ -350,7 +350,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                             {/* PASSWORD + CONFIRM — ink-fill underline on focus */}
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="group">
-                                    <label className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                    <label className="mb-2 block text-[13px] font-medium text-muted-foreground">
                                         Password
                                     </label>
 
@@ -359,7 +359,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                             {...register("password")}
                                             type={isVisible ? "text" : "password"}
                                             placeholder="••••••••"
-                                            className={`peer w-full border-b bg-transparent py-3 pr-8 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/35 ${errors.password ? "border-destructive" : "border-border"
+                                            className={`peer w-full border-b bg-transparent py-3 pr-8 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground ${errors.password ? "border-destructive" : "border-border"
                                                 }`}
                                         />
 
@@ -377,12 +377,12 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                     </div>
 
                                     {errors.password && (
-                                        <p className="mt-2 font-mono text-[9px] text-destructive">{errors.password.message}</p>
+                                        <p className="mt-2 font-mono text-[11px] text-destructive">{errors.password.message}</p>
                                     )}
                                 </div>
 
                                 <div className="group">
-                                    <label className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+                                    <label className="mb-2 block text-[13px] font-medium text-muted-foreground">
                                         Confirm
                                     </label>
 
@@ -391,7 +391,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                             {...register("confirmPassword")}
                                             type={Visible ? "text" : "password"}
                                             placeholder="••••••••"
-                                            className={`peer w-full border-b bg-transparent py-3 pr-8 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/35 ${errors.confirmPassword ? "border-destructive" : "border-border"
+                                            className={`peer w-full border-b bg-transparent py-3 pr-8 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground ${errors.confirmPassword ? "border-destructive" : "border-border"
                                                 }`}
                                         />
 
@@ -409,7 +409,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                     </div>
 
                                     {errors.confirmPassword && (
-                                        <p className="mt-2 font-mono text-[9px] text-destructive">{errors.confirmPassword.message}</p>
+                                        <p className="mt-2 font-mono text-[11px] text-destructive">{errors.confirmPassword.message}</p>
                                     )}
                                 </div>
                             </div>
@@ -420,7 +420,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                                 disabled={isPending}
                                 className="group flex w-full items-center justify-between rounded-md border border-foreground bg-foreground px-5 py-4 text-background  transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 hover:cursor-pointer"
                             >
-                                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em]">
+                                <span className="text-sm font-semibold">
                                     {isPending ? "Creating your account..." : "Create your account"}
                                 </span>
 
@@ -435,7 +435,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                             <div className="flex items-center gap-4 py-1">
                                 <div className="h-px flex-1 bg-border" />
 
-                                <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                     Or
                                 </span>
 
@@ -450,7 +450,7 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                             >
                                 <img src={google} className="size-4" alt="Google" />
 
-                                <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.15em]">
+                                <span className="text-[13px] font-medium">
                                     Continue with Google
                                 </span>
                             </button>
@@ -462,11 +462,11 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
 
                         <div className="mt-12 border-t border-border pt-5">
                             <div className="flex items-center justify-between">
-                                <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground/60">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground/60">
                                     PostVault
                                 </span>
 
-                                <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground/60">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground/60">
                                     {dateline}
                                 </span>
                             </div>

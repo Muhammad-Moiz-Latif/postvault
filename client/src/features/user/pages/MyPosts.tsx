@@ -112,7 +112,7 @@ export default function MyPosts() {
                         Opening your archive
                     </p>
 
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground">
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                         Gathering your stories...
                     </p>
                 </div>
@@ -137,7 +137,7 @@ export default function MyPosts() {
                     <div className="flex items-center gap-3">
                         <span className="size-1.5 rounded-full bg-primary" />
 
-                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary/80">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
                             The Writing Desk
                         </span>
 
@@ -236,7 +236,7 @@ export default function MyPosts() {
                                         <button
                                             key={type}
                                             onClick={() => setFilter(type)}
-                                            className={`group relative flex shrink-0 items-center gap-2 pb-4 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${active
+                                            className={`group relative flex shrink-0 items-center gap-2 pb-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${active
                                                 ? "text-foreground"
                                                 : "text-muted-foreground hover:text-foreground"
                                                 }`}
@@ -244,7 +244,7 @@ export default function MyPosts() {
                                             {label}
 
                                             <span
-                                                className={`font-mono text-[9px] ${active
+                                                className={`font-mono text-[11px] ${active
                                                     ? "text-primary"
                                                     : "text-muted-foreground/50"
                                                     }`}
@@ -266,7 +266,7 @@ export default function MyPosts() {
                         {/* Section heading */}
                         <div className="flex flex-col justify-between gap-3 border-b border-border/60 py-7 sm:flex-row sm:items-end">
                             <div>
-                                <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     {filter === "ALL"
                                         ? "The archive"
                                         : filter === "PUBLISHED"
@@ -325,7 +325,7 @@ export default function MyPosts() {
                                             {/* Metadata */}
                                             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                                                 <span
-                                                    className={`inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] ${post.status ===
+                                                    className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] ${post.status ===
                                                         "PUBLISHED"
                                                         ? "text-primary"
                                                         : "text-muted-foreground"
@@ -348,7 +348,7 @@ export default function MyPosts() {
                                                     ·
                                                 </span>
 
-                                                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
+                                                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
                                                     {post.status ===
                                                         "PUBLISHED" &&
                                                         post.publishedAt
@@ -386,7 +386,7 @@ export default function MyPosts() {
 
                                             {/* Bottom row */}
                                             <div className="mt-5 flex items-center gap-5">
-                                                <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground">
+                                                <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground">
                                                     <span className="inline-flex items-center gap-1.5">
                                                         <Heart
                                                             size={12}
@@ -426,7 +426,7 @@ export default function MyPosts() {
                                                                                 key={
                                                                                     tag
                                                                                 }
-                                                                                className="text-[9px] font-medium text-muted-foreground"
+                                                                                className="text-[11px] font-medium text-muted-foreground"
                                                                             >
                                                                                 #
                                                                                 {
@@ -439,7 +439,7 @@ export default function MyPosts() {
                                                         </>
                                                     )}
 
-                                                <div className="ml-auto hidden items-center gap-1 font-mono text-[9px] uppercase tracking-[0.16em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
+                                                <div className="ml-auto hidden items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
                                                     Edit
                                                     <ArrowUpRight size={11} />
                                                 </div>
@@ -467,7 +467,7 @@ export default function MyPosts() {
                                                 e.stopPropagation();
                                                 navigate(`edit/${post.id}`);
                                             }}
-                                            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[10px] font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold transition-colors hover:border-primary/40 hover:text-primary"
                                         >
                                             <Edit3 size={12} />
                                             Edit
@@ -480,7 +480,7 @@ export default function MyPosts() {
                                             disabled={
                                                 deletingId === post.id
                                             }
-                                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                                         >
                                             <Trash2 size={12} />
                                             Delete
@@ -501,7 +501,7 @@ export default function MyPosts() {
                     <aside className="hidden lg:block">
                         <div className="sticky top-24">
                             <div className="border-t border-border pt-5">
-                                <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     Notes from the desk
                                 </p>
 
@@ -547,7 +547,7 @@ export default function MyPosts() {
                                     <span className="h-px flex-1 bg-border" />
                                 </div>
 
-                                <p className="mt-5 text-[10px] leading-5 text-muted-foreground">
+                                <p className="mt-5 text-xs leading-5 text-muted-foreground">
                                     Keep the rough edges. They are often where
                                     the voice lives.
                                 </p>
@@ -579,7 +579,7 @@ function ArchiveStat({
                     {value}
                 </p>
 
-                <p className="mt-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                <p className="mt-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                     {label}
                 </p>
             </div>
@@ -600,7 +600,7 @@ function DeskStat({
         <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5 text-muted-foreground">
                 {icon}
-                <span className="text-[10px] uppercase tracking-[0.12em]">
+                <span className="text-xs uppercase tracking-[0.12em]">
                     {label}
                 </span>
             </div>
@@ -634,7 +634,7 @@ function EmptyArchive({
                 )}
             </div>
 
-            <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted-foreground">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                 {isDraft
                     ? "The unfinished"
                     : isPublished

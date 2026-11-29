@@ -166,7 +166,7 @@ export const CreatePost = () => {
                         </button>
 
                         <div className="hidden sm:block">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                 PostVault
                             </p>
                             <p className="font-serif text-base leading-none mt-1">
@@ -176,7 +176,7 @@ export const CreatePost = () => {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <div className="hidden md:flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground">
+                        <div className="hidden md:flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-muted-foreground">
                             <span className="size-1.5 rounded-full bg-primary" />
                             Drafting
                         </div>
@@ -225,14 +225,14 @@ export const CreatePost = () => {
                                 <section>
                                     <div className="flex items-end justify-between mb-3">
                                         <div>
-                                            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-1">
+                                            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary mb-1">
                                                 01 · Cover
                                             </p>
                                             <h2 className="font-serif text-lg font-semibold">
                                                 Give your story a face
                                             </h2>
                                         </div>
-                                        <span className="text-[10px] text-muted-foreground font-mono">
+                                        <span className="text-xs text-muted-foreground font-mono">
                                             Optional visually · Required to publish
                                         </span>
                                     </div>
@@ -250,7 +250,7 @@ export const CreatePost = () => {
                                                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.015]"
                                                     />
                                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
-                                                    <div className="absolute bottom-4 right-4 rounded-full bg-background/90 backdrop-blur px-3 py-1.5 text-[10px] font-sans font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <div className="absolute bottom-4 right-4 rounded-full bg-background/90 backdrop-blur px-3 py-1.5 text-xs font-sans font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                                                         Change image
                                                     </div>
                                                 </>
@@ -293,7 +293,7 @@ export const CreatePost = () => {
                                 <section className="pt-4">
                                     <div className="flex items-end justify-between mb-7">
                                         <div>
-                                            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-1">
+                                            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary mb-1">
                                                 02 · Story
                                             </p>
                                             <h2 className="font-serif text-lg font-semibold">
@@ -307,9 +307,9 @@ export const CreatePost = () => {
                                             <input
                                                 {...register("title")}
                                                 placeholder="Your title..."
-                                                className="w-full bg-transparent outline-none font-serif text-4xl sm:text-5xl lg:text-[3.7rem] font-semibold leading-[1.02] tracking-[-0.035em] placeholder:text-muted-foreground/35"
+                                                className="w-full bg-transparent outline-none font-serif text-4xl sm:text-5xl lg:text-[3.7rem] font-semibold leading-[1.02] tracking-[-0.035em] placeholder:text-muted-foreground"
                                             />
-                                            <span className="absolute right-0 bottom-2 text-[9px] font-mono text-muted-foreground">
+                                            <span className="absolute right-0 bottom-2 text-[11px] font-mono text-muted-foreground">
                                                 {titleLength}/60
                                             </span>
                                         </div>
@@ -325,7 +325,7 @@ export const CreatePost = () => {
                                                 rows={16}
                                                 {...register("paragraph")}
                                                 placeholder="Begin your story..."
-                                                className="w-full bg-transparent outline-none resize-none font-serif text-[1.08rem] sm:text-[1.15rem] leading-[1.9] text-foreground placeholder:text-muted-foreground/35"
+                                                className="w-full bg-transparent outline-none resize-none font-serif text-[1.08rem] sm:text-[1.15rem] leading-[1.9] text-foreground placeholder:text-muted-foreground"
                                             />
                                             <div className="flex items-center justify-between mt-2">
                                                 {errors.paragraph ? (
@@ -333,11 +333,11 @@ export const CreatePost = () => {
                                                         {errors.paragraph.message}
                                                     </p>
                                                 ) : (
-                                                    <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground/60">
+                                                    <span className="text-xs font-mono uppercase tracking-[0.12em] text-muted-foreground/60">
                                                         Take your time
                                                     </span>
                                                 )}
-                                                <span className="text-[9px] font-mono text-muted-foreground">
+                                                <span className="text-[11px] font-mono text-muted-foreground">
                                                     {paragraphLength} chars
                                                 </span>
                                             </div>
@@ -348,7 +348,7 @@ export const CreatePost = () => {
                                 {/* Tags */}
                                 <section className="pt-3">
                                     <div className="mb-5">
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-1">
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary mb-1">
                                             03 · Classification
                                         </p>
                                         <h2 className="font-serif text-lg font-semibold">
@@ -412,7 +412,7 @@ export const CreatePost = () => {
                     <aside className="hidden lg:block">
                         <div className="sticky top-[104px] space-y-7">
                             <div>
-                                <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-2">
+                                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary mb-2">
                                     Editor's desk
                                 </p>
                                 <h3 className="font-serif text-2xl font-semibold leading-tight">
@@ -442,7 +442,7 @@ export const CreatePost = () => {
                             </div>
 
                             <div className="rounded-xl border border-border/60 bg-card p-4">
-                                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+                                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground mb-2">
                                     Story checklist
                                 </p>
                                 <div className="space-y-2.5 text-xs font-sans">

@@ -61,7 +61,7 @@ export default function UserProfile() {
                         Opening your journal
                     </p>
 
-                    <p className="mt-2 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                    <p className="mt-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">
                         Gathering your profile...
                     </p>
                 </div>
@@ -81,7 +81,7 @@ export default function UserProfile() {
                         />
                     </div>
 
-                    <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-muted-foreground">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                         Profile unavailable
                     </p>
 
@@ -171,7 +171,7 @@ export default function UserProfile() {
                     <div className="flex items-center gap-3">
                         <span className="size-1.5 rounded-full bg-primary" />
 
-                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-primary/80">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
                             The Author
                         </span>
 
@@ -298,7 +298,7 @@ export default function UserProfile() {
                                             {stat.value}
                                         </p>
 
-                                        <p className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                                        <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                                             {stat.label}
                                         </p>
                                     </div>
@@ -326,7 +326,7 @@ export default function UserProfile() {
                                             onClick={() =>
                                                 setActiveTab(tab.id)
                                             }
-                                            className={`group relative flex shrink-0 items-center gap-2 pb-4 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${active
+                                            className={`group relative flex shrink-0 items-center gap-2 pb-4 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${active
                                                 ? "text-foreground"
                                                 : "text-muted-foreground hover:text-foreground"
                                                 }`}
@@ -343,7 +343,7 @@ export default function UserProfile() {
 
                                             {tab.label}
 
-                                            <span className="font-mono text-[9px] text-muted-foreground/50">
+                                            <span className="font-mono text-[11px] text-muted-foreground/50">
                                                 {tab.count
                                                     .toString()
                                                     .padStart(2, "0")}
@@ -467,7 +467,7 @@ export default function UserProfile() {
                     <aside className="hidden lg:block">
                         <div className="sticky top-24">
                             <div className="pt-5">
-                                <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
+                                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                                     About this reader
                                 </p>
 
@@ -477,7 +477,7 @@ export default function UserProfile() {
 
                                 <div className="mt-7 space-y-4 border-t border-border/60 pt-5">
                                     <div>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                             Member
                                         </p>
 
@@ -487,7 +487,7 @@ export default function UserProfile() {
                                     </div>
 
                                     <div>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                                             Reading activity
                                         </p>
 
@@ -507,7 +507,7 @@ export default function UserProfile() {
                                     <span className="h-px flex-1 bg-border" />
                                 </div>
 
-                                <p className="mt-5 text-[10px] leading-5 text-muted-foreground">
+                                <p className="mt-5 text-xs leading-5 text-muted-foreground">
                                     Good stories deserve somewhere to live.
                                 </p>
                             </div>
