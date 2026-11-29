@@ -1,0 +1,157 @@
+import type { ReactNode } from "react";
+import { Loader2 } from "lucide-react";
+
+/* Shared page furniture for the app screens, so headers, empty states, dialogs
+   and loading skeletons behave the same everywhere. */
+
+export function PageHeader({
+    title,
+    description,
+    action,
+}: {
+    title: string;
+    description?: string;
+    action?: ReactNode;
+}) {
+    return (
+        <header className="flex flex-col gap-5 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 className="font-serif text-[clamp(2.5rem,5vw,4rem)] font-medium leading-[1.02] tracking-[-0.03em]">
+                    {title}
+                </h1>
+                {description && (
+                    <p className="mt-3 max-w-xl text-[15px] leading-6 text-muted-foreground">{description}</p>
+                )}
+            </div>
+            {action}
+        </header>
+    );
+}
+
+export function EmptyState({
+    title,
+    description,
+    action,
+}: {
+    title: string;
+    description?: string;
+    action?: ReactNode;
+}) {
+    return (
+        <div className="px-4 py-20 text-center">
+            <h2 className="font-serif text-3xl font-medium tracking-tight">{title}</h2>
+            {description && (
+                <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-muted-foreground">{description}</p>
+            )}
+            {action && <div className="mt-6 flex justify-center">{action}</div>}
+        </div>
+    );
+}
+
+export function PrimaryAction({
+    children,
+    ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+    return (
+        <button
+            {...props}
+            className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+        >
+            {children}
+        </button>
+    );
+}
+
+export function RowSkeleton({ count = 3 }: { count?: number }) {
+    return (
+        <div className="divide-y divide-border/70" role="status" aria-label="Loading">
+            {Array.from({ length: count }).map((_, i) => (
+                <div key={i} className="flex gap-8 py-8">
+                    <div className="min-w-0 flex-1 space-y-3">
+                        <div className="skeleton h-4 w-40" />
+                        <div className="skeleton h-7 w-4/5" />
+                        <div className="skeleton h-4 w-full" />
+                        <div className="skeleton h-4 w-2/3" />
+                    </div>
+                    <div className="skeleton hidden h-[120px] w-[168px] shrink-0 sm:block" />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function PageSkeleton() {
+    return (
+        <div className="mx-auto w-full max-w-[1100px] px-5 py-12 sm:px-8 lg:px-10" role="status" aria-label="Loading">
+            <div className="skeleton mb-4 h-14 w-2/3 max-w-md" />
+            <div className="skeleton mb-10 h-5 w-80 max-w-full" />
+            <RowSkeleton />
+        </div>
+    );
+}
+
+/* Centered dialog with a solid scrim (no blur). */
+export function Dialog({
+    title,
+    description,
+    children,
+    onClose,
+}: {
+    title: string;
+    description?: string;
+    children: ReactNode;
+    onClose: () => void;
+}) {
+    return (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
+            <div className="enter absolute inset-0 bg-foreground/45" onClick={onClose} aria-hidden />
+            <div className="pop-in relative w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-xl sm:p-7">
+                <h2 className="font-serif text-2xl font-medium tracking-tight">{title}</h2>
+                {description && <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{description}</p>}
+                <div className="mt-6">{children}</div>
+            </div>
+        </div>
+    );
+}
+
+/* A real confirmation dialog instead of window.confirm(). */
+export function ConfirmModal({
+    title,
+    description,
+    confirmLabel,
+    destructive,
+    pending,
+    onConfirm,
+    onClose,
+}: {
+    title: string;
+    description: string;
+    confirmLabel: string;
+    destructive?: boolean;
+    pending?: boolean;
+    onConfirm: () => void;
+    onClose: () => void;
+}) {
+    return (
+        <Dialog title={title} description={description} onClose={onClose}>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                    onClick={onClose}
+                    className="rounded-full px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                >
+                    Cancel
+                </button>
+                <button
+                    onClick={onConfirm}
+                    disabled={pending}
+                    className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-150 disabled:opacity-60 ${destructive
+                        ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        : "bg-foreground text-background hover:bg-foreground/88"}`}
+                >
+                    {pending && <Loader2 size={14} className="animate-spin" aria-hidden />}
+                    {confirmLabel}
+                </button>
+            </div>
+        </Dialog>
+    );
+}

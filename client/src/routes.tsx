@@ -25,14 +25,12 @@ export const router = createBrowserRouter(
                 },
                 {
                     path: 'auth',
-                    element: <Auth />,
-                    children: [
-                        {
-                            path: 'success',
-                            element: <GoogleSuccess />,
-                            index: true
-                        }
-                    ]
+                    element: <Auth />
+                },
+                {
+                    // Its own full-screen route: it must never be drawn over the login page.
+                    path: 'auth/success',
+                    element: <GoogleSuccess />
                 },
                 {
                     path: '/reset-password',

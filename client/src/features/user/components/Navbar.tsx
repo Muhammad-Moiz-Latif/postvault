@@ -2,10 +2,10 @@ import {
     Menu,
     Search,
     BellIcon,
-    ChevronDown,
     User,
 } from "lucide-react";
 
+import { Link } from "react-router";
 import { useAuth } from "../../../context/authContext";
 import { useUserProfile } from "../queries/useProfile";
 import { useSidebar } from "../../../context/sidebarContext";
@@ -94,37 +94,21 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                             </span>
                         </div>
                     ) : (
-                        <button
-                            className="
-                                group flex items-center gap-2.5 rounded-lg
-                                px-2 py-1.5 text-left
-                                transition-colors duration-200
-                                hover:bg-accent/45
-                            "
-                            aria-label="Account menu"
+                        <Link
+                            to="/app/profile"
+                            className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-150 hover:bg-accent/45"
+                            aria-label="Your profile"
                         >
                             <img
                                 src={profile?.img || ""}
-                                alt={profile?.username || "Profile"}
+                                alt=""
                                 className="size-8 rounded-full object-cover ring-1 ring-border/70"
                             />
 
-                            <div className="hidden min-w-0 flex-col sm:flex">
-                                <span className="max-w-[120px] truncate text-[13px] font-semibold leading-tight text-foreground">
-                                    {profile?.username}
-                                </span>
-
-                                <span className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                                    Account
-                                </span>
-                            </div>
-
-                            <ChevronDown
-                                size={14}
-                                strokeWidth={1.5}
-                                className="text-muted-foreground transition-colors duration-150 group-hover:text-foreground"
-                            />
-                        </button>
+                            <span className="hidden max-w-[140px] truncate text-[13px] font-semibold text-foreground sm:block">
+                                {profile?.username}
+                            </span>
+                        </Link>
                     )}
                 </div>
             </div>

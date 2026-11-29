@@ -155,10 +155,6 @@ export const DetailPost = () => {
                         </p>
                     )}
 
-                    <p className="mb-5 font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
-                        {post.tags?.[0] ? `Filed under ${post.tags[0]}` : "PostVault Journal"}
-                    </p>
-
                     <h1 className="font-serif text-[clamp(2.4rem,5.2vw,4rem)] font-medium leading-[1.04] tracking-[-0.03em] text-foreground">
                         {post.title}
                     </h1>
@@ -270,19 +266,12 @@ export const DetailPost = () => {
                                 </span>
                             </span>
                         </div>
-
-                        <span className="hidden font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground sm:block">
-                            End of story
-                        </span>
                     </div>
                 </section>
 
                 {/* Responses */}
                 <section className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8">
                     <div className="mb-8">
-                        <p className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-primary">
-                            The conversation
-                        </p>
                         <h2 className="font-serif text-3xl font-medium tracking-[-0.02em] text-foreground">
                             Responses <span className="tnum text-muted-foreground">({post.commentcount})</span>
                         </h2>
@@ -301,9 +290,6 @@ export const DetailPost = () => {
                             className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
                         />
                         <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-                            <span className="hidden font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground sm:block">
-                                Be thoughtful
-                            </span>
                             <button
                                 disabled={loadingComment || !commentText.trim()}
                                 onClick={handleComment}

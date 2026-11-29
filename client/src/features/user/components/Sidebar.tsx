@@ -74,18 +74,15 @@ export function SideBar({
     }
 
     function handleLogout() {
-        mutate(undefined, {
-            onSuccess: () => {
-                setAuth({ access_token: "", user_id: "" });
-                toast.success("Logged out");
-                setTimeout(() => navigate("/auth", { replace: true }), 1200);
-            },
-            onError: () => {
-                setAuth({ access_token: "", user_id: "" });
-                toast.success("Logged out");
-                setTimeout(() => navigate("/auth", { replace: true }), 1200);
-            },
-        });
+        // Leave first, then clear the session, whether or not the server call
+        // succeeds: no timers, and the app is never half-visible behind the login page.
+        const finish = () => {
+            navigate("/auth", { replace: true });
+            setAuth({ access_token: "", user_id: "" });
+            toast.success("Signed out");
+        };
+
+        mutate(undefined, { onSuccess: finish, onError: finish });
     }
 
     const tooltip =
@@ -206,7 +203,7 @@ export function SideBar({
                 `}
             >
                 {isOpen && (
-                    <div className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+                    <div className="mb-2 px-2.5 text-[13px] font-medium text-muted-foreground">
                         Library
                     </div>
                 )}
@@ -256,7 +253,7 @@ export function SideBar({
                 {/* Writing */}
                 <div className="mt-7">
                     {isOpen && (
-                        <div className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+                        <div className="mb-2 px-2.5 text-[13px] font-medium text-muted-foreground">
                             Writing
                         </div>
                     )}
