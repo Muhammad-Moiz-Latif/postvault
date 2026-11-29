@@ -1,11 +1,28 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useAuth } from "../context/authContext";
 import { privateApi } from "../app/axios";
 
+const REFRESH_URL = '/api/auth/refresh';
+
+// Shared by every failing request, so N parallel 401s trigger ONE refresh and
+// all of them are retried with the same new token (instead of polling).
+let refreshPromise: Promise<{ token: string, userId: string }> | null = null;
+
+async function refreshAccessToken() {
+    const res = await privateApi.get(REFRESH_URL);
+
+    if (!res.data.access_token || !res.data.success) {
+        throw new Error('No valid token received');
+    }
+
+    return {
+        token: res.data.access_token as string,
+        userId: (res.data.data?.userId || '') as string
+    };
+}
 
 export const useAxiosInterceptors = () => {
     const { setAuth } = useAuth();
-    const isRefreshing = useRef(false);
 
     useEffect(() => {
         const requestInterceptor = privateApi.interceptors.request.use(
@@ -15,9 +32,10 @@ export const useAxiosInterceptors = () => {
                     config.headers.Authorization = `Bearer ${token}`;
                 };
                 return config;
-            }, function (error) {
+            },
+            function (error) {
                 return Promise.reject(error);
-            }   
+            }
         );
 
         const responseInterceptor = privateApi.interceptors.response.use(
@@ -26,59 +44,42 @@ export const useAxiosInterceptors = () => {
             },
             async function (error) {
                 const originalRequest = error.config;
+                const status = error.response?.status;
 
-                // Handle both 401 (unauthorized) and 403 (forbidden) for token issues
-                if ((error.response?.status === 401 || error.response?.status === 403) && !originalRequest._retry) {
-                    originalRequest._retry = true;
+                // Only expired / invalid tokens (401 / 403) are worth a refresh, and never
+                // for the refresh call itself (that would loop forever).
+                const isAuthError = status === 401 || status === 403;
+                const isRefreshCall = originalRequest?.url?.includes(REFRESH_URL);
 
-                    // Prevent multiple simultaneous refresh attempts
-                    if (isRefreshing.current) {
-                        await new Promise(resolve => setTimeout(resolve, 1000));
-                        const token = localStorage.getItem('access_token');
-                        if (token) {
-                            originalRequest.headers.Authorization = `Bearer ${token}`;
-                            return privateApi(originalRequest);
-                        }
-                        return Promise.reject(error);
-                    }
-
-                    try {
-                        isRefreshing.current = true;
-                        // Use privateApi to send cookies with the request
-                        const res = await privateApi.get('/api/auth/refresh');
-
-                        if (res.data.access_token && res.data.success) {
-                            const newToken = res.data.access_token;
-                            const userId = res.data.data?.userId || '';
-
-                            // Store in localStorage to persist across refreshes
-                            localStorage.setItem('access_token', newToken);
-                            localStorage.setItem('user_id', userId);
-
-                            setAuth({
-                                access_token: newToken,
-                                user_id: userId
-                            });
-
-                            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                            return privateApi(originalRequest);
-                        }
-
-                        // If no valid token in response, clear auth
-                        throw new Error('No valid token received');
-
-                    } catch (refreshError) {
-                        // Refresh failed, clear everything and force re-login
-                        localStorage.removeItem('access_token');
-                        localStorage.removeItem('user_id');
-                        setAuth({ access_token: '', user_id: '' });
-                        return Promise.reject(refreshError);
-                    } finally {
-                        isRefreshing.current = false;
-                    }
+                if (!isAuthError || !originalRequest || originalRequest._retry || isRefreshCall) {
+                    return Promise.reject(error);
                 }
 
-                return Promise.reject(error);
+                originalRequest._retry = true;
+
+                try {
+                    refreshPromise ??= refreshAccessToken().finally(() => {
+                        refreshPromise = null;
+                    });
+
+                    const { token, userId } = await refreshPromise;
+
+                    // Written synchronously so requests retried right now already see it.
+                    localStorage.setItem('access_token', token);
+                    localStorage.setItem('user_id', userId);
+
+                    setAuth({ access_token: token, user_id: userId });
+
+                    originalRequest.headers.Authorization = `Bearer ${token}`;
+                    return privateApi(originalRequest);
+
+                } catch (refreshError) {
+                    // Refresh failed: clear everything and force re-login
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('user_id');
+                    setAuth({ access_token: '', user_id: '' });
+                    return Promise.reject(refreshError);
+                }
             }
         );
 
@@ -87,6 +88,6 @@ export const useAxiosInterceptors = () => {
             privateApi.interceptors.response.eject(responseInterceptor);
         };
 
-    }, [setAuth]); // Only depend on setAuth, not the auth state itself
+    }, [setAuth]);
 
 };

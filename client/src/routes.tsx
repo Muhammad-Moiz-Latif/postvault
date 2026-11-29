@@ -2,26 +2,21 @@ import { createBrowserRouter, Navigate } from "react-router";
 import App from "./App";
 import Auth from "./features/auth/pages/Auth";
 import { MainLayout } from "./layouts/MainLayout";
-import ResetPassword from "./features/auth/components/resetPassword";
 import { GoogleSuccess } from "./features/auth/components/ui/google-success";
-import { Home } from "./features/user/pages/Home";
 import { SideBarProvider } from "./context/sidebarContext";
-import { CreatePost } from "./features/posts/pages/CreatePost";
 import { ProtectedRoute } from "./components/ProtectedRoutes";
-import { DetailPost } from "./features/posts/pages/DetailPost";
-import MyPosts from "./features/user/pages/MyPosts";
-import { EditPost } from "./features/user/pages/EditPosts";
-import UserProfile from "./features/user/pages/MyProfile";
-import { TagPage } from "./features/user/pages/TagPage";
-import { SavedPosts } from "./features/user/pages/SavedPosts";
-import PublicProfile from "./features/user/pages/PublicProfile";
+import { RouteFallback } from "./components/RouteFallback";
 
+// The auth screens and the app shell ship in the main bundle (they are what a
+// visitor sees first). Every page behind the login is split into its own chunk
+// and downloaded the first time it is visited.
 
 export const router = createBrowserRouter(
     [
         {
             path: '/',
             element: <App />,
+            HydrateFallback: RouteFallback,
             errorElement: <div>404 not Found</div>,
             children: [
                 {
@@ -41,7 +36,9 @@ export const router = createBrowserRouter(
                 },
                 {
                     path: '/reset-password',
-                    element: <ResetPassword />
+                    lazy: async () => ({
+                        Component: (await import("./features/auth/components/resetPassword")).ResetPassword
+                    })
                 },
                 {
                     path: "/app",
@@ -56,39 +53,39 @@ export const router = createBrowserRouter(
                             children: [
                                 {
                                     index: true,
-                                    element: <Home />,
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/Home")).Home }),
                                 },
                                 {
                                     path: "tag/:tag",
-                                    element: <TagPage />
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/TagPage")).TagPage }),
                                 },
                                 {
                                     path: ":postId",
-                                    element: <DetailPost />
+                                    lazy: async () => ({ Component: (await import("./features/posts/pages/DetailPost")).DetailPost }),
                                 },
                                 {
                                     path: "posts/new",
-                                    element: <CreatePost />,
+                                    lazy: async () => ({ Component: (await import("./features/posts/pages/CreatePost")).CreatePost }),
                                 },
                                 {
                                     path: "saved",
-                                    element: <SavedPosts />,
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/SavedPosts")).SavedPosts }),
                                 },
                                 {
                                     path: "posts",
-                                    element: <MyPosts />,
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/MyPosts")).default }),
                                 },
                                 {
                                     path: "posts/edit/:postId",
-                                    element: <EditPost />
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/EditPosts")).EditPost }),
                                 },
                                 {
                                     path: "profile",
-                                    element: <UserProfile />
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/MyProfile")).default }),
                                 },
                                 {
                                     path: "profile/:userId",
-                                    element: <PublicProfile />
+                                    lazy: async () => ({ Component: (await import("./features/user/pages/PublicProfile")).default }),
                                 }
                             ],
                         },
