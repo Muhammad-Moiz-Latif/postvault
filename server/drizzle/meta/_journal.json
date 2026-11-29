@@ -43,6 +43,13 @@
       "when": 1771147192206,
       "tag": "0005_smart_lester",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795967363535,
+      "tag": "0006_perf_indexes",
+      "breakpoints": true
     }
   ]
 }

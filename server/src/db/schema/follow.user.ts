@@ -1,6 +1,5 @@
 import { index, pgTable, primaryKey } from "drizzle-orm/pg-core";
 import { UserTable } from "./users";
-import { sql } from "drizzle-orm";
 
 
 export const FollowUserTable = pgTable("follows", (t) => ({
@@ -14,8 +13,6 @@ export const FollowUserTable = pgTable("follows", (t) => ({
 }), (table) => {
     return {
         pk: primaryKey({ columns: [table.followerId, table.followingId] }),
-        noSelfFollow: sql`CHECK ("followerId" <> "followingId")`,
-        followerIdx: index("follower_idx").on(table.followerId),
         followingIdx: index("following_idx").on(table.followingId),
     };
 });
