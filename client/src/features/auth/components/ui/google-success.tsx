@@ -1,38 +1,37 @@
 import { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router"
+import { useNavigate, useSearchParams } from "react-router";
+import { toast } from "sonner";
 import { useAuth } from "../../../../context/authContext";
-import { toast } from 'sonner';
+import { SessionTransition } from "../AuthKit";
 
+/* Landing page for the Google redirect. It is its own opaque full-screen route
+   (not drawn over the login page), and hands straight off to the app. */
 export const GoogleSuccess = () => {
     const [searchParams] = useSearchParams();
-    const { setAuth } = useAuth();
+    const { auth, setAuth } = useAuth();
     const navigate = useNavigate();
 
+    const accessToken = searchParams.get("token");
+    const userId = searchParams.get("userId");
+
     useEffect(() => {
-        const access_token = searchParams.get('token');
-        const userId = searchParams.get('userId');
-        if (!access_token || !userId) {
-            console.error("Could not log you in");
-        } else {
-            setAuth({
-                access_token,
-                user_id: userId
-            });
-            toast.success("Logged in successfully!");
-            // Clean redirect - no token in URL
-            setTimeout(() => {
-                navigate('/app', { replace: true });
-            }, 1500)
-        };
-    }, [searchParams, setAuth, navigate]);
+        if (!accessToken || !userId) {
+            toast.error("Could not sign you in with Google");
+            navigate("/auth", { replace: true });
+            return;
+        }
 
-    return (
-        <div className="flex items-center justify-center w-full backdrop-blur-3xl bg-white/50 min-h-screen absolute top-0">
-            <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
-                <p className="mt-4 text-gray-600">Completing sign in...</p>
-            </div>
-        </div>
-    )
+        setAuth({ access_token: accessToken, user_id: userId });
+    }, [accessToken, userId, setAuth, navigate]);
 
-}
+    // Hand off to the app only once the session is in context (see Login.tsx).
+    // replace: the token-bearing URL must not stay in the history.
+    useEffect(() => {
+        if (accessToken && auth.access_token === accessToken) {
+            toast.success("Welcome back");
+            navigate("/app", { replace: true });
+        }
+    }, [accessToken, auth.access_token, navigate]);
+
+    return <SessionTransition message="Signing you in…" />;
+};

@@ -1,11 +1,13 @@
 import { infiniteQueryOptions, useInfiniteQuery } from "@tanstack/react-query";
 import { AllPosts } from "../apis/AllPosts";
 
-export function allPostsQueryOptions() {
+// `tag` filters the feed on the server (tag page). It is part of the key, and
+// every key still starts with "all-posts", so invalidating the feed covers both.
+export function allPostsQueryOptions(tag?: string) {
     return infiniteQueryOptions({
-        queryKey: ['all-posts'],
-        queryFn: AllPosts,
-        initialPageParam: undefined, //the first request which will have no cursor
+        queryKey: ['all-posts', tag ?? null],
+        queryFn: ({ pageParam }) => AllPosts({ pageParam, tag }),
+        initialPageParam: undefined as string | undefined, //the first request which will have no cursor
         getNextPageParam: (lastPage) => {
             return lastPage.data?.nextCursor
         },
@@ -14,6 +16,6 @@ export function allPostsQueryOptions() {
 }
 
 
-export function useAllPosts() {
-    return useInfiniteQuery(allPostsQueryOptions());
+export function useAllPosts(tag?: string) {
+    return useInfiniteQuery(allPostsQueryOptions(tag));
 };

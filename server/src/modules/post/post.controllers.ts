@@ -123,7 +123,8 @@ export const postController = {
         }
 
         const limit = parseLimit(req.query.limit, 10, 30);
-        const posts = await postService.getAllPosts(cursor as string | undefined, limit);
+        const tag = typeof req.query.tag === 'string' && req.query.tag.trim() ? req.query.tag.trim().slice(0, 50) : undefined;
+        const posts = await postService.getAllPosts(cursor as string | undefined, limit, tag);
 
         return res.status(200).json({
             success: true,

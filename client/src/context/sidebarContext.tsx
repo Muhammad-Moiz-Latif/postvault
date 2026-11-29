@@ -9,7 +9,8 @@ interface SideBarContextType {
 const SidebarContext = createContext<SideBarContextType | undefined>(undefined);
 
 export const SideBarProvider = ({ children }: { children: React.ReactNode }) => {
-    const [isOpen, setIsOpen] = useState(true);
+    // Open as a docked sidebar on desktop; closed (off-canvas) on phones and tablets.
+    const [isOpen, setIsOpen] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
     return (
         <SidebarContext.Provider value={{ isOpen, setIsOpen }}>
             {children}

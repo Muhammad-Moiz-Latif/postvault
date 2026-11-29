@@ -1,3 +1,6 @@
+import { Dialog } from "../../../components/PageKit";
+
+/* Shown when leaving the editor with unsaved work. */
 export const ConfirmDialog = ({
   onSave,
   onCancel,
@@ -10,42 +13,32 @@ export const ConfirmDialog = ({
   isPending: boolean;
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-md">
-      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card p-6 sm:p-7 shadow-2xl">
-        <div className="mb-6">
-          <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary mb-2">
-            Leaving the editor
-          </p>
-          <h2 className="font-serif text-2xl font-semibold text-foreground">
-            You have unfinished work.
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground font-sans">
-            Save your changes as a draft before leaving, or discard them permanently.
-          </p>
-        </div>
-
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2.5 rounded-full text-xs font-semibold font-sans text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          >
-            Keep writing
-          </button>
-          <button
-            onClick={onDiscard}
-            className="px-4 py-2.5 rounded-full text-xs font-semibold font-sans text-destructive hover:bg-destructive/8 transition-colors"
-          >
-            Discard
-          </button>
-          <button
-            onClick={onSave}
-            disabled={isPending}
-            className="px-4 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold font-sans hover:opacity-90 disabled:opacity-50 transition-opacity"
-          >
-            {isPending ? "Saving draft..." : "Save draft"}
-          </button>
-        </div>
+    <Dialog
+      title="Leave without saving?"
+      description="Save your work as a draft before you go, or discard it for good."
+      onClose={onCancel}
+    >
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          onClick={onCancel}
+          className="rounded-full px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+        >
+          Keep writing
+        </button>
+        <button
+          onClick={onDiscard}
+          className="rounded-full px-4 py-2.5 text-sm font-medium text-destructive transition-colors duration-150 hover:bg-destructive/10"
+        >
+          Discard
+        </button>
+        <button
+          onClick={onSave}
+          disabled={isPending}
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:opacity-60"
+        >
+          {isPending ? "Saving draft…" : "Save draft"}
+        </button>
       </div>
-    </div>
+    </Dialog>
   );
 };

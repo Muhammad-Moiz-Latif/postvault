@@ -1,22 +1,19 @@
 import { Navigate, Outlet } from "react-router";
 import { useAuth } from "../context/authContext";
 import { useAuthRedirect } from "../hooks/useAuthRedirect";
-
+import { SessionTransition } from "../features/auth/components/AuthKit";
 
 export function ProtectedRoute() {
     const { auth } = useAuth();
     const { isChecking } = useAuthRedirect();
+
     if (isChecking) {
-        return (
-            <div className="flex items-center justify-center min-h-screen">
-                Loading...
-            </div>
-        );
-    };
+        return <SessionTransition message="Opening PostVault…" />;
+    }
 
     if (!auth.access_token) {
-        return <Navigate to="/auth" replace />
-    };
+        return <Navigate to="/auth" replace />;
+    }
 
-    return <Outlet />
-};
+    return <Outlet />;
+}

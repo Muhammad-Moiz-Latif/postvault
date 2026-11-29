@@ -80,12 +80,17 @@ export const postService = {
         return post;
     },
 
-    async getAllPosts(cursor?: string, limit: number = 10) {
+    async getAllPosts(cursor?: string, limit: number = 10, tag?: string) {
         // Keyset pagination on (createdAt, id): stable even when several posts
         // share a timestamp. NULLS LAST matches the index definition so the
         // planner can walk the index instead of sorting.
         const cursorFilter = cursor
             ? sql`AND (p."createdAt", p.id) < (SELECT c."createdAt", c.id FROM posts c WHERE c.id = ${cursor})`
+            : sql``;
+
+        // Optional topic filter (case-insensitive), used by the tag page.
+        const tagFilter = tag
+            ? sql`AND EXISTS (SELECT 1 FROM unnest(p.tags) AS t(name) WHERE lower(t.name) = lower(${tag}))`
             : sql``;
 
         const result = await db.execute(sql`
@@ -105,7 +110,7 @@ export const postService = {
                 ${likeCountOf} AS likecount
             FROM posts p
             LEFT JOIN users u ON p."authorId" = u.id
-            WHERE p.status = 'PUBLISHED' ${cursorFilter}
+            WHERE p.status = 'PUBLISHED' ${tagFilter} ${cursorFilter}
             ORDER BY p."createdAt" DESC NULLS LAST, p.id DESC NULLS LAST
             LIMIT ${limit + 1}
         `);

@@ -1,12 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/authContext";
 import { RefreshAccessToken } from "../features/user/apis/refreshToken";
 import { useNavigate } from "react-router";
 
 export function useAuthRedirect() {
     const { auth, setAuth } = useAuth();
-    const [isChecking, setIsChecking] = useState(true);
+    const [isChecking, setIsChecking] = useState(!auth.access_token);
     const navigate = useNavigate();
+    // The refresh-cookie check is only for a fresh page load. Without this guard,
+    // signing out (token cleared) would fire a pointless refresh request mid-redirect.
+    const checkedOnce = useRef(false);
 
     useEffect(() => {
         // If we already have a token (from localStorage), no need to check
@@ -14,6 +17,9 @@ export function useAuthRedirect() {
             setIsChecking(false);
             return;
         }
+
+        if (checkedOnce.current) return;
+        checkedOnce.current = true;
 
         // No token in context/localStorage, try to get one from refresh cookie
         async function tryRefresh() {
