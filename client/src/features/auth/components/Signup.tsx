@@ -1,14 +1,15 @@
+import { getErrorMessage } from "../../../lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type React from "react"
 import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import z from "zod";
 import { VerifyEmail } from "./verifyEmail";
-import logo from '../../../assets/logo.png';
+import logo from '../../../assets/logo.webp';
 import google from '../../../assets/google.png';
 import show from '../../../assets/show.png';
 import hide from '../../../assets/eye.png';
-import bg from '../../../assets/bg1.jfif';
+import bg from '../../../assets/bg1.webp';
 import { Camera, ArrowRight } from "lucide-react";
 import { EditorialPanel } from "./EditorialPanel";
 import { useSignup } from "../queries/useSignup";
@@ -85,8 +86,8 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
                     setPreviewUrl("");
                 }
             },
-            onError: (error: any) => {
-                setErrorMessage(error.response.data.message);
+            onError: (error) => {
+                setErrorMessage(getErrorMessage(error));
                 console.error("Signup error in component:", error);
             }
         });
@@ -114,7 +115,6 @@ export const SignUp = ({ isLogin, setLogin }: { isLogin: boolean, setLogin: Reac
             {/* PAPER ATMOSPHERE */}
             {/* ========================================= */}
 
-            <div className="pointer-events-none fixed inset-0 z-50 bg-[url('/paper-noise.png')] opacity-[0.018] mix-blend-soft-light" />
 
             <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
                 <div className="glow-breathe absolute -left-40 top-[-15rem] size-[35rem] rounded-full bg-primary/[0.035] blur-3xl" />

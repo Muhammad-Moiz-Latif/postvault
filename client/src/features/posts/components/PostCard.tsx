@@ -63,7 +63,7 @@ export const PostCard = ({ post }: { post: PostType; index?: number }) => {
                         onClick={handleAuthorClick}
                         className="mb-4 inline-flex items-center gap-2.5"
                     >
-                        <img
+                        <img loading="lazy" decoding="async"
                             src={post.author.img}
                             alt={post.author.username}
                             className="size-7 rounded-full object-cover ring-1 ring-border/50 transition-transform duration-300 group-hover:scale-105"
@@ -167,7 +167,7 @@ export const PostCard = ({ post }: { post: PostType; index?: number }) => {
                 {/* Thumbnail */}
                 {post.img && (
                     <div className="relative mt-1 hidden h-[104px] w-[140px] shrink-0 overflow-hidden rounded-xl bg-muted sm:block md:h-[112px] md:w-[152px]">
-                        <img
+                        <img loading="lazy" decoding="async"
                             src={post.img}
                             alt=""
                             className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"

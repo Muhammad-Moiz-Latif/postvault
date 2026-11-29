@@ -1,10 +1,12 @@
 import { useMySavedPosts } from "../queries/useMySavedPosts";
+import { flattenOffsetPages } from "../../../lib/pagination";
+import { InfiniteSentinel } from "../../../components/InfiniteSentinel";
 import { useNavigate } from "react-router";
 import { Bookmark, BookmarkX, Heart, MessageCircle, User, Compass, BookOpen, ArrowUpRight } from "lucide-react";
 
 export function SavedPosts() {
-    const { data, isError, isLoading } = useMySavedPosts();
-    const savedPosts = data?.data ?? [];
+    const { data, isError, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useMySavedPosts();
+    const savedPosts = flattenOffsetPages(data?.pages);
     const navigate = useNavigate();
     const unsavingId: string | null = null;
 
@@ -116,7 +118,7 @@ export function SavedPosts() {
                                 Recently saved
                             </span>
                             <span className="text-[10px] text-muted-foreground font-mono">
-                                {savedPosts.length.toString().padStart(2, "0")} entries
+                                {savedPosts.length.toString().padStart(2, "0")}{hasNextPage ? "+" : ""} entries
                             </span>
                         </div>
 
@@ -132,7 +134,7 @@ export function SavedPosts() {
                                         <div className="flex-1 min-w-0 order-1">
                                             <div className="flex items-center gap-2 mb-3">
                                                 {post.author.img ? (
-                                                    <img
+                                                    <img loading="lazy" decoding="async"
                                                         src={post.author.img}
                                                         alt={post.author.username}
                                                         className="size-6 rounded-full object-cover"
@@ -195,7 +197,7 @@ export function SavedPosts() {
 
                                         {post.img && (
                                             <div className="relative order-2 shrink-0 w-28 h-24 sm:w-44 sm:h-28 rounded-xl overflow-hidden bg-muted">
-                                                <img
+                                                <img loading="lazy" decoding="async"
                                                     src={post.img}
                                                     alt=""
                                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -216,6 +218,12 @@ export function SavedPosts() {
                                 </article>
                             ))}
                         </div>
+
+                        <InfiniteSentinel
+                            hasNextPage={hasNextPage}
+                            isFetchingNextPage={isFetchingNextPage}
+                            fetchNextPage={fetchNextPage}
+                        />
                     </section>
                 )}
             </div>

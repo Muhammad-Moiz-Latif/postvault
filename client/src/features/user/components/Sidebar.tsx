@@ -2,7 +2,7 @@ import { useNavigate, NavLink, useLocation } from "react-router";
 import { useAuth } from "../../../context/authContext";
 import { useLogout } from "../../auth/queries/useLogout";
 import { toast } from "sonner";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo.webp";
 
 import {
     PanelLeftClose,
@@ -20,7 +20,7 @@ import {
 
 import type React from "react";
 import { useUserProfile } from "../queries/useProfile";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 const NAV_ITEMS = [
     { icon: Home, label: "Home", to: "/app" },
@@ -59,15 +59,19 @@ export function SideBar({
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [isPostsOpen, setIsPostsOpen] = useState(false);
-
     const isPostsActive = location.pathname.startsWith("/app/posts");
+    const shouldAutoOpen = isPostsActive && isOpen;
 
-    useEffect(() => {
-        if (isPostsActive && isOpen) {
-            setIsPostsOpen(true);
-        }
-    }, [isPostsActive, isOpen]);
+    const [isPostsOpen, setIsPostsOpen] = useState(shouldAutoOpen);
+    const [wasAutoOpen, setWasAutoOpen] = useState(shouldAutoOpen);
+
+    // Expand the "Posts" group when the user navigates into it (or opens the
+    // sidebar while on it). Adjusting state while rendering - instead of in an
+    // effect - avoids an extra render pass; collapsing it by hand still works.
+    if (shouldAutoOpen !== wasAutoOpen) {
+        setWasAutoOpen(shouldAutoOpen);
+        if (shouldAutoOpen) setIsPostsOpen(true);
+    }
 
     function handleLogout() {
         mutate(undefined, {

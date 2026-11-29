@@ -36,6 +36,8 @@ export function useSavePost(postId: string) {
         onSettled: () => {
             queryClient.invalidateQueries({ queryKey: ["post", postId] });
             queryClient.invalidateQueries({ queryKey: ["saved-posts"] });
+            // saved-posts count on the profile
+            queryClient.invalidateQueries({ queryKey: ["profile"] });
 
         },
     });

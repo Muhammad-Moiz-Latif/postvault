@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LikeUnlikeComment } from "../apis/LikeUnlikeComment";
-import type { CommentsinDetailedPost } from "../../types";
+import type { CommentsinDetailedPost, DetailedPostResponse } from "../../types";
 
 
 export function useReactToComment(postId: string) {
@@ -15,7 +15,7 @@ export function useReactToComment(postId: string) {
 
             const previousValue = queryClient.getQueryData(["post", postId]);
 
-            queryClient.setQueryData(["post", postId], (old: any) => {
+            queryClient.setQueryData(["post", postId], (old: DetailedPostResponse | undefined) => {
                 if (!old?.data) return old;
 
                 // Recursive function to find and update the comment by ID

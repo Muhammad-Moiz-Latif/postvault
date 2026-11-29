@@ -4,7 +4,7 @@ import { resetPassword } from "../apis/reset-password";
 export function useReset() {
     return useMutation({
         mutationFn: resetPassword,
-        onError: (error: any) => {
+        onError: (error: unknown) => {
             console.error(error)
         }
     })

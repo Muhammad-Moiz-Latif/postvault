@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FollowUser } from "../apis/FollowNigga";
+import { FollowUser } from "../apis/FollowUser";
 import type { DetailedPostResponse } from "../../types";
 
 export function useFollow(postId: string) {

@@ -24,7 +24,7 @@ export const GoogleSuccess = () => {
                 navigate('/app', { replace: true });
             }, 1500)
         };
-    }, [searchParams]);
+    }, [searchParams, setAuth, navigate]);
 
     return (
         <div className="flex items-center justify-center w-full backdrop-blur-3xl bg-white/50 min-h-screen absolute top-0">

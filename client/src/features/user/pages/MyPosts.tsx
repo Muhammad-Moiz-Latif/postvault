@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { MyPost } from "../../types";
+import { InfiniteSentinel } from "../../../components/InfiniteSentinel";
 import { useMyPosts } from "../queries/useMyPosts";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,15 +26,12 @@ type FilterType = "ALL" | "DRAFT" | "PUBLISHED";
 
 export default function MyPosts() {
     const queryClient = useQueryClient();
-    const { data, isLoading } = useMyPosts();
     const { mutate } = useDeletePost();
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [deletingId, setDeletingId] = useState<string | null>(null);
 
     const navigate = useNavigate();
-
-    const posts = data?.data ?? [];
 
     const filterParam = searchParams.get("filter");
 
@@ -44,25 +42,22 @@ export default function MyPosts() {
                 ? "DRAFT"
                 : "ALL";
 
-    const filteredPosts = posts.filter((post: MyPost) => {
-        if (filter === "ALL") return true;
-        return post.status === filter;
-    });
+    // Filtering and pagination both happen on the server.
+    const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useMyPosts(filter);
 
+    const filteredPosts: MyPost[] = data?.pages.flatMap((page) => page.data?.posts ?? []) ?? [];
+
+    // Totals are computed server-side over ALL posts and arrive with the first page.
+    const serverStats = data?.pages[0]?.data?.stats;
 
     const stats = {
-        total: posts.length,
-        published: posts.filter((p) => p.status === "PUBLISHED").length,
-        drafts: posts.filter((p) => p.status === "DRAFT").length,
-        totalLikes: posts.reduce((acc, p) => acc + (Number(p.likes) || 0), 0),
-        totalComments: posts.reduce((acc, p) => acc + (Number(p.comments) || 0), 0),
-        totalResponses: posts.reduce(
-            (acc, p) => acc + (Number(p.likes) || 0) + (Number(p.comments) || 0),
-            0
-        ),
+        total: serverStats?.total ?? 0,
+        published: serverStats?.published ?? 0,
+        drafts: serverStats?.drafts ?? 0,
+        totalLikes: serverStats?.totalLikes ?? 0,
+        totalComments: serverStats?.totalComments ?? 0,
+        totalResponses: (serverStats?.totalLikes ?? 0) + (serverStats?.totalComments ?? 0),
     };
-    console.log(stats);
-
 
     function handleDeletePost(postId: string, e: React.MouseEvent) {
         e.stopPropagation();
@@ -79,14 +74,6 @@ export default function MyPosts() {
 
         mutate(postId, {
             onSuccess: () => {
-                queryClient.invalidateQueries({
-                    queryKey: ["all-posts"],
-                });
-
-                queryClient.invalidateQueries({
-                    queryKey: ["my-posts"],
-                });
-
                 toast.success("Post deleted successfully");
                 setDeletingId(null);
             },
@@ -315,7 +302,7 @@ export default function MyPosts() {
 
                         {/* Posts */}
                         <div className="divide-y divide-border/60">
-                            {filteredPosts.map((post: MyPost) => (
+                            {filteredPosts.map((post) => (
                                 <article
                                     key={post.id}
                                     onMouseEnter={() => {
@@ -462,7 +449,7 @@ export default function MyPosts() {
                                         {/* Thumbnail */}
                                         {post.img && (
                                             <div className="relative mt-1 hidden h-28 w-40 shrink-0 overflow-hidden rounded-xl bg-muted sm:block">
-                                                <img
+                                                <img loading="lazy" decoding="async"
                                                     src={post.img}
                                                     alt={post.title}
                                                     className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
@@ -502,6 +489,12 @@ export default function MyPosts() {
                                 </article>
                             ))}
                         </div>
+
+                        <InfiniteSentinel
+                            hasNextPage={hasNextPage}
+                            isFetchingNextPage={isFetchingNextPage}
+                            fetchNextPage={fetchNextPage}
+                        />
                     </div>
 
                     {/* Editorial sidebar */}

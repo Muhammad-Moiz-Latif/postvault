@@ -186,7 +186,7 @@ export const Home = () => {
                             onClick={() => navigate(`/app/${heroPost.id}`)}
                             className="group relative isolate min-h-[510px] overflow-hidden rounded-[2rem] border border-border/20 bg-muted shadow-[0_30px_80px_-35px_rgba(0,0,0,0.45)] cursor-pointer sm:min-h-[590px] lg:min-h-[650px]"
                         >
-                            <img
+                            <img loading="lazy" decoding="async"
                                 src={heroPost.img}
                                 alt={heroPost.title}
                                 className="absolute inset-0 size-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.045]"
@@ -242,7 +242,7 @@ export const Home = () => {
 
                                     <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-white/10 pt-5 sm:gap-7">
                                         <div className="flex items-center gap-3">
-                                            <img
+                                            <img loading="lazy" decoding="async"
                                                 src={heroPost.author.img}
                                                 alt={heroPost.author.username}
                                                 className="size-9 rounded-full object-cover ring-1 ring-white/30"

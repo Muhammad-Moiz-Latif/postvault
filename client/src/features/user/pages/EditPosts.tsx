@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../../../lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler, useFieldArray } from "react-hook-form";
@@ -105,8 +106,8 @@ export const EditPost = () => {
                     reset();
                 }
             },
-            onError: (error: any) => {
-                setErrorMessage(error.response?.data?.message || "Could not save edits");
+            onError: (error) => {
+                setErrorMessage(getErrorMessage(error, "Could not save edits"));
                 console.error("Edit error in component:", error);
             }
         });

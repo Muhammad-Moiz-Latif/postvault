@@ -35,7 +35,7 @@ export const DetailPost = () => {
     const { mutate: SavePost } = useSavePost(postId!);
     const { mutate: Follow } = useFollow(postId!);
 
-    const post = data?.data!;
+    const post = data?.data;
 
     const calculateReadingTime = (text: string) => {
         const words = text.trim().split(/\s+/).length;

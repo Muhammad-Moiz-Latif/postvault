@@ -8,6 +8,8 @@ export function useEditPost(postId: string) {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['post', postId] });
             queryClient.invalidateQueries({ queryKey: ['my-posts'] });
+            queryClient.invalidateQueries({ queryKey: ['all-posts'] });
+            queryClient.invalidateQueries({ queryKey: ['profile'] });
         }
     });
 };

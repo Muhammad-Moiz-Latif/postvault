@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type React from "react";
 
 /* ================================================================
@@ -13,19 +13,18 @@ const QUOTES = [
     { lead: "Some thoughts", accent: "need a quiet", tail: "place to land." },
 ];
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
 function usePrefersReducedMotion() {
-    const [reduced, setReduced] = useState(false);
-
-    useEffect(() => {
-        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        setReduced(mq.matches);
-
-        const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
-        mq.addEventListener("change", handler);
-        return () => mq.removeEventListener("change", handler);
-    }, []);
-
-    return reduced;
+    return useSyncExternalStore(
+        (onChange) => {
+            const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+            mq.addEventListener("change", onChange);
+            return () => mq.removeEventListener("change", onChange);
+        },
+        () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+        () => false
+    );
 }
 
 export const EditorialPanel = ({ bg }: { bg: string }) => {
@@ -128,7 +127,6 @@ export const EditorialPanel = ({ bg }: { bg: string }) => {
             {/* PAPER */}
             {/* ========================================== */}
 
-            <div className="pointer-events-none absolute inset-0 bg-[url('/paper-noise.png')] opacity-[0.055] mix-blend-soft-light" />
 
             {/* ========================================== */}
             {/* EDITORIAL FRAME */}

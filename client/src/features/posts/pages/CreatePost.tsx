@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../../../lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler, useFieldArray } from "react-hook-form";
@@ -116,9 +117,9 @@ export const CreatePost = () => {
                     reset();
                 }
             },
-            onError: (error: any) => {
-                setErrorMessage(error.response.data.message);
-                console.error("Signup error in component:", error);
+            onError: (error) => {
+                setErrorMessage(getErrorMessage(error));
+                console.error("Publish error in component:", error);
             },
         });
     };
@@ -132,9 +133,9 @@ export const CreatePost = () => {
                     blocker.proceed?.();
                 }
             },
-            onError: (error: any) => {
+            onError: (error) => {
                 toast.error("Failed to save draft");
-                console.error("Signup error in component:", error.response.data.message);
+                console.error("Draft error in component:", getErrorMessage(error));
             },
         });
     }
