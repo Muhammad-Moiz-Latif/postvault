@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import logo from "../../../assets/logo.webp";
@@ -118,26 +119,30 @@ export function AuthDialog({
     onClose?: () => void;
     label: string;
 }) {
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={label}>
+    // Portaled to <body>: an ancestor with a transform (like .enter) would otherwise
+    // become the containing block for `fixed` and pull the dialog off-centre.
+    return createPortal(
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={label}>
             <div className="enter absolute inset-0 bg-foreground/45" onClick={onClose} aria-hidden />
-            <div className="pop-in relative w-full max-w-md rounded-2xl border border-border bg-background p-8 shadow-xl sm:p-10">
+            <div className="pop-in relative w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-[inset_0_1px_0_var(--paper-hi),0_30px_60px_-20px_rgb(36_33_29/0.5)] sm:p-10">
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 
 /* Opaque full-screen state shown while a sign-in completes, so the form never
    lingers underneath. */
 export function SessionTransition({ message }: { message: string }) {
-    return (
-        <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-background" role="status">
+    return createPortal(
+        <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-5 bg-background" role="status">
             <img src={logo} alt="" className="size-12 object-contain" />
             <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                 <Loader2 size={16} className="animate-spin text-primary" aria-hidden />
                 {message}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

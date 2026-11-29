@@ -122,12 +122,12 @@ export default function MyPosts() {
                         }
                     />
                 ) : (
-                    <div className="divide-y divide-border/70">
+                    <div className="mt-6 space-y-5">
                         {posts.map((post, i) => (
                             <article
                                 key={post.id}
                                 onMouseEnter={() => queryClient.prefetchQuery(detailedPostQueryOptions(post.id))}
-                                className="group enter relative py-8"
+                                className="group enter card-rich relative overflow-hidden p-5 sm:p-6"
                                 style={{ "--i": Math.min(i, 7) } as React.CSSProperties}
                             >
                                 <div className="flex gap-5 sm:gap-8">

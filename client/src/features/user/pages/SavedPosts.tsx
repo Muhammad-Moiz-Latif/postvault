@@ -59,7 +59,7 @@ export function SavedPosts() {
                         action={<PrimaryAction onClick={() => navigate("/app")}>Browse stories</PrimaryAction>}
                     />
                 ) : (
-                    <div className="divide-y divide-border/70">
+                    <div className="space-y-5">
                         {posts.map((post, i) => (
                             <PostCard key={post.id} post={post} index={i < 8 ? i : 0} />
                         ))}

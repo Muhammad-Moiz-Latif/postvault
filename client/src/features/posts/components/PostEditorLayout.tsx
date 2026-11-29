@@ -66,7 +66,7 @@ export function PostEditorLayout({
     ];
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="hero-wash min-h-screen text-foreground">
             <header className="sticky top-[72px] z-30 h-16 border-b border-border bg-background">
                 <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-5 sm:px-8">
                     <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export function PostEditorLayout({
                             type="submit"
                             form={formId}
                             disabled={isPending}
-                            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:opacity-60"
+                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#B8603F] to-[#963F25] px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_20px_-10px_rgb(143_69_41/0.7)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 disabled:opacity-60"
                         >
                             {isPending ? (
                                 <>
@@ -150,14 +150,14 @@ export function PostEditorLayout({
                                 {errors.image && <p className="mt-2 text-[13px] text-destructive">{errors.image}</p>}
                             </section>
 
-                            <section className="border-y border-border">
+                            <section className="rounded-2xl border border-border bg-card px-6 shadow-[inset_0_1px_0_var(--paper-hi),0_20px_44px_-24px_rgb(36_33_29/0.35)] sm:px-10">
                                 <div className="relative py-7">
                                     <label htmlFor="story-title" className="sr-only">Title</label>
                                     <input
                                         {...titleProps}
                                         id="story-title"
                                         placeholder="Title"
-                                        className="w-full bg-transparent font-serif text-4xl font-medium leading-[1.04] tracking-[-0.03em] outline-none placeholder:text-muted-foreground/70 sm:text-5xl lg:text-[3.5rem]"
+                                        className="w-full bg-transparent font-serif text-4xl font-normal leading-[1.02] tracking-[-0.035em] outline-none placeholder:text-muted-foreground/70 sm:text-5xl lg:text-[3.5rem]"
                                     />
                                     <span className="tnum absolute bottom-2 right-0 text-[13px] text-muted-foreground">{titleLength}/60</span>
                                 </div>

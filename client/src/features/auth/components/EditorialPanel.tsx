@@ -12,6 +12,11 @@ export const EditorialPanel = () => (
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20" />
+        <div
+            className="absolute inset-0"
+            style={{ background: "radial-gradient(640px 420px at 85% 0%, rgb(232 164 92 / 0.35), transparent 70%)" }}
+            aria-hidden
+        />
 
         <BrandMark className="absolute left-12 top-10 text-white [&_span]:text-white" />
 
@@ -20,7 +25,7 @@ export const EditorialPanel = () => (
                 <span className="enter block" style={{ "--i": 0 } as React.CSSProperties}>
                     Write it down
                 </span>
-                <span className="enter block text-primary" style={{ "--i": 1 } as React.CSSProperties}>
+                <span className="enter block italic text-primary" style={{ "--i": 1 } as React.CSSProperties}>
                     before it becomes
                 </span>
                 <span className="enter block" style={{ "--i": 2 } as React.CSSProperties}>

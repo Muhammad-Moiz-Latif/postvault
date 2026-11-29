@@ -22,7 +22,7 @@ export default function Auth() {
     // The shell (photo panel, brand, tabs) stays mounted while only the form swaps,
     // so switching between Login and Sign up never reloads the picture.
     return (
-        <div className="grid min-h-screen w-full bg-background lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="hero-wash grid min-h-screen w-full lg:grid-cols-[1.1fr_0.9fr]">
             <div className="hidden lg:block">
                 <div className="sticky top-0 h-screen">
                     <EditorialPanel />
@@ -37,7 +37,7 @@ export default function Auth() {
                         <h1 className="font-serif text-[clamp(2.75rem,5vw,3.75rem)] font-medium leading-[0.98] tracking-[-0.035em]">
                             {copy.title[0]}
                             <br />
-                            {copy.title[1]}
+                            <em className="text-primary">{copy.title[1]}</em>
                         </h1>
 
                         <p className="mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">{copy.subtitle}</p>

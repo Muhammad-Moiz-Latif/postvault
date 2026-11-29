@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Loader2 } from "lucide-react";
+import { Words } from "./Fx";
 
 /* Shared page furniture for the app screens, so headers, empty states, dialogs
    and loading skeletons behave the same everywhere. */
@@ -14,13 +16,15 @@ export function PageHeader({
     action?: ReactNode;
 }) {
     return (
-        <header className="flex flex-col gap-5 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
+        <header className="hero-wash mb-6 flex flex-col gap-6 rounded-2xl border border-border px-6 py-8 shadow-[inset_0_1px_0_var(--paper-hi),0_12px_30px_-18px_rgb(36_33_29/0.25)] sm:flex-row sm:items-end sm:justify-between sm:px-9 sm:py-10">
             <div>
-                <h1 className="font-serif text-[clamp(2.5rem,5vw,4rem)] font-medium leading-[1.02] tracking-[-0.03em]">
-                    {title}
+                <h1 className="font-serif text-[clamp(2.6rem,5.6vw,4.5rem)] font-normal leading-[0.98] tracking-[-0.035em]">
+                    <Words text={title} />
                 </h1>
                 {description && (
-                    <p className="mt-3 max-w-xl text-[15px] leading-6 text-muted-foreground">{description}</p>
+                    <p className="enter mt-4 max-w-xl text-[15px] leading-6 text-foreground/70" style={{ "--i": 3 } as React.CSSProperties}>
+                        {description}
+                    </p>
                 )}
             </div>
             {action}
@@ -38,8 +42,8 @@ export function EmptyState({
     action?: ReactNode;
 }) {
     return (
-        <div className="px-4 py-20 text-center">
-            <h2 className="font-serif text-3xl font-medium tracking-tight">{title}</h2>
+        <div className="hero-wash mt-8 rounded-2xl border border-dashed border-primary/30 px-6 py-20 text-center">
+            <h2 className="font-serif text-4xl font-normal tracking-[-0.025em]">{title}</h2>
             {description && (
                 <p className="mx-auto mt-3 max-w-sm text-[15px] leading-6 text-muted-foreground">{description}</p>
             )}
@@ -55,7 +59,7 @@ export function PrimaryAction({
     return (
         <button
             {...props}
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+            className="inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-b from-[#B8603F] to-[#963F25] px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_20px_-10px_rgb(143_69_41/0.7)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_16px_26px_-10px_rgb(143_69_41/0.75)]"
         >
             {children}
         </button>
@@ -102,15 +106,17 @@ export function Dialog({
     children: ReactNode;
     onClose: () => void;
 }) {
-    return (
+    // Portaled to <body> so a transformed ancestor can never un-centre it.
+    return createPortal(
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
             <div className="enter absolute inset-0 bg-foreground/45" onClick={onClose} aria-hidden />
-            <div className="pop-in relative w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-xl sm:p-7">
-                <h2 className="font-serif text-2xl font-medium tracking-tight">{title}</h2>
+            <div className="pop-in relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-[inset_0_1px_0_var(--paper-hi),0_30px_60px_-20px_rgb(36_33_29/0.5)] sm:p-7">
+                <h2 className="font-serif text-3xl font-normal tracking-[-0.02em]">{title}</h2>
                 {description && <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{description}</p>}
                 <div className="mt-6">{children}</div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

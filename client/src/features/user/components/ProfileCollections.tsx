@@ -73,7 +73,7 @@ export function PostCollection({
 
     return (
         <section>
-            <div className="divide-y divide-border/70">
+            <div className="space-y-5">
                 {cards.map((post, i) => (
                     <PostCard key={post.id} post={post} index={i < 8 ? i : 0} />
                 ))}

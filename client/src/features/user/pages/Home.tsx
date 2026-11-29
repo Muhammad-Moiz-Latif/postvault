@@ -1,10 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import { useInView } from "react-intersection-observer";
-import { ArrowRight, Heart, PenLine } from "lucide-react";
+import { ArrowRight, PenLine } from "lucide-react";
 import { PostCard } from "../../posts/components/PostCard";
 import { useAllPosts } from "../../posts/queries/useAllPosts";
 import { formatLongDate, formatRelativeDate, readingTime } from "../../../lib/format";
+import { Stamp, Tilt, Words } from "../../../components/Fx";
 
 export const Home = () => {
     const navigate = useNavigate();
@@ -105,35 +106,56 @@ export const Home = () => {
 
     return (
         <div className="min-h-screen bg-background text-foreground">
-            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
-                {/* ===================== LEAD STORY ===================== */}
-                <section className="group relative grid items-center gap-8 border-b border-border py-10 sm:py-14 lg:grid-cols-12 lg:gap-14">
-                    <div className="enter order-2 lg:order-1 lg:col-span-7" style={{ "--i": 0 } as React.CSSProperties}>
-                        <p className="text-[13px] font-medium text-primary">Featured</p>
-
-                        <h1 className="mt-4 font-serif text-[clamp(2.25rem,4.4vw,4.25rem)] font-medium leading-[1.03] tracking-[-0.03em]">
+            {/* ===================== LEAD STORY ===================== */}
+            <section className="hero-wash group relative overflow-hidden border-b border-border">
+                <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:py-20">
+                    <div className="order-2 lg:order-1 lg:col-span-7">
+                        <h1 className="font-serif text-[clamp(2.6rem,6.4vw,5.75rem)] font-normal leading-[0.98] tracking-[-0.035em]">
                             <Link
                                 to={`/app/${leadPost.id}`}
-                                className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-8"
+                                className="after:absolute after:inset-0 after:z-[1] after:content-[''] focus-visible:outline-offset-8"
                             >
-                                {leadPost.title}
+                                <Words text={leadPost.title} />
                             </Link>
                         </h1>
 
-                        <p className="mt-5 max-w-xl line-clamp-3 text-[17px] leading-[1.6] text-muted-foreground">
+                        <p
+                            className="enter mt-7 max-w-xl line-clamp-3 font-serif text-[1.2rem] leading-[1.55] text-foreground/75"
+                            style={{ "--i": 4 } as React.CSSProperties}
+                        >
                             {leadPost.paragraph}
                         </p>
 
-                        <div className="relative z-10 mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+                        {leadPost.tags?.length > 0 && (
+                            <div
+                                className="enter relative z-10 mt-7 flex flex-wrap gap-2"
+                                style={{ "--i": 4 } as React.CSSProperties}
+                            >
+                                {leadPost.tags.slice(0, 4).map((tag) => (
+                                    <Link
+                                        key={tag}
+                                        to={`/app/tag/${tag}`}
+                                        className="rounded-full border border-foreground/20 bg-card/60 px-3.5 py-1.5 text-[13px] font-medium text-foreground/85 transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                                    >
+                                        {tag}
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
+
+                        <div
+                            className="enter relative z-10 mt-8 flex flex-wrap items-center gap-x-5 gap-y-3"
+                            style={{ "--i": 5 } as React.CSSProperties}
+                        >
                             <button
                                 onClick={() => navigate(`/app/profile/${leadPost.author.id}`)}
-                                className="inline-flex items-center gap-2.5 text-sm font-medium hover:text-primary"
+                                className="inline-flex items-center gap-2.5 text-sm font-semibold hover:text-primary"
                             >
                                 <img
                                     src={leadPost.author.img}
                                     alt=""
                                     decoding="async"
-                                    className="size-8 rounded-full object-cover ring-1 ring-border"
+                                    className="size-9 rounded-full object-cover ring-2 ring-card"
                                 />
                                 {leadPost.author.username}
                             </button>
@@ -141,55 +163,69 @@ export const Home = () => {
                             <span className="text-sm text-muted-foreground">
                                 {formatLongDate(leadPost.createdAt)} · {readingTime(leadPost.paragraph)}
                             </span>
-
-                            <span className="tnum inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                                <Heart className="size-4" strokeWidth={1.6} aria-hidden />
-                                {leadPost.likecount}
-                                <span className="sr-only">likes</span>
-                            </span>
                         </div>
 
-                        <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <span
+                            className="enter mt-9 inline-flex items-center gap-2.5 rounded-full bg-foreground py-3 pl-6 pr-5 text-sm font-semibold text-background shadow-[0_10px_24px_-10px_rgb(36_33_29/0.6)] transition-colors duration-200 group-hover:bg-primary"
+                            style={{ "--i": 6 } as React.CSSProperties}
+                        >
                             Read the story
                             <ArrowRight
-                                className="size-4 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:translate-x-1"
+                                className="size-4 transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:translate-x-1"
                                 aria-hidden
                             />
                         </span>
                     </div>
 
                     <div
-                        className="enter order-1 lg:order-2 lg:col-span-5"
-                        style={{ "--i": 1 } as React.CSSProperties}
+                        className="enter order-1 mx-auto w-full max-w-md lg:order-2 lg:col-span-5 lg:max-w-none"
+                        style={{ "--i": 2 } as React.CSSProperties}
                     >
-                        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted ring-1 ring-border/70 lg:aspect-[4/5]">
-                            {leadPost.img && (
-                                <img
-                                    src={leadPost.img}
-                                    alt=""
-                                    decoding="async"
-                                    className="size-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.03]"
-                                />
-                            )}
-                        </div>
-                    </div>
-                </section>
+                        <Tilt className="relative">
+                            <div className="sheet sheet-a" aria-hidden />
+                            <div className="sheet sheet-b" aria-hidden />
 
+                            <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted shadow-[0_24px_48px_-20px_rgb(36_33_29/0.45)] ring-1 ring-border lg:aspect-[4/5]">
+                                {leadPost.img && (
+                                    <img
+                                        src={leadPost.img}
+                                        alt=""
+                                        decoding="async"
+                                        className="size-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.05]"
+                                    />
+                                )}
+                                <div
+                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+                                    aria-hidden
+                                />
+                            </div>
+
+                            {leadPost.likecount > 0 && (
+                                <div className="absolute -bottom-6 -left-4 z-10 sm:-left-8">
+                                    <Stamp count={leadPost.likecount} />
+                                </div>
+                            )}
+                        </Tilt>
+                    </div>
+                </div>
+            </section>
+
+            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
                 {/* ===================== TOPICS ===================== */}
                 {popularTags.length > 0 && (
                     <nav
                         aria-label="Topics"
-                        className="flex items-center gap-2 overflow-x-auto border-b border-border/70 py-4 scrollbar-none"
+                        className="flex items-center gap-2.5 overflow-x-auto pb-2 pt-12 scrollbar-none"
                     >
-                        <span className="shrink-0 pr-3 text-[13px] font-medium text-muted-foreground">
-                            Topics
+                        <span className="shrink-0 pr-2 font-serif text-xl italic text-primary">
+                            Browse by topic
                         </span>
 
                         {popularTags.map((tag) => (
                             <Link
                                 key={tag}
                                 to={`/app/tag/${tag}`}
-                                className="shrink-0 rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium text-foreground/80 transition-colors duration-150 hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+                                className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-[13px] font-medium text-foreground/85 shadow-[0_1px_2px_rgb(36_33_29/0.06)] transition-[transform,border-color,background-color,color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_10px_20px_-8px_rgb(169_86_58/0.5)]"
                             >
                                 {tag}
                             </Link>
@@ -198,13 +234,13 @@ export const Home = () => {
                 )}
 
                 {/* ===================== FEED + SIDE ===================== */}
-                <div className="grid grid-cols-1 gap-14 pb-28 pt-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-20">
+                <div className="grid grid-cols-1 gap-14 pb-28 pt-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
                     <main className="min-w-0">
-                        <h2 className="border-b border-border pb-5 font-serif text-3xl font-medium tracking-[-0.02em] sm:text-4xl">
-                            Latest stories
+                        <h2 className="mb-8 font-serif text-[clamp(2.4rem,4.4vw,3.75rem)] font-normal leading-none tracking-[-0.03em]">
+                            Latest <em className="text-primary">stories</em>
                         </h2>
 
-                        <div className="divide-y divide-border/70">
+                        <div className="space-y-5">
                             {data?.pages.map((page, pageIndex) =>
                                 // The lead story already has its own spot above.
                                 page.data?.posts.filter((post) => post.id !== leadPost.id).map((post, i) => (
@@ -226,7 +262,7 @@ export const Home = () => {
                             )}
 
                             {!hasNextPage && !isFetchingNextPage && (
-                                <p className="text-sm text-muted-foreground">
+                                <p className="font-serif text-lg italic text-muted-foreground">
                                     You're all caught up.
                                 </p>
                             )}
@@ -234,25 +270,31 @@ export const Home = () => {
                     </main>
 
                     <aside className="hidden lg:block">
-                        <div className="sticky top-24 space-y-12">
+                        <div className="sticky top-24 space-y-8">
                             {trendingPosts.length > 0 && (
-                                <section aria-labelledby="trending-heading">
+                                <section
+                                    aria-labelledby="trending-heading"
+                                    className="rounded-xl border border-border bg-card p-6 shadow-[inset_0_1px_0_var(--paper-hi),0_8px_24px_-14px_rgb(36_33_29/0.18)]"
+                                >
                                     <h3
                                         id="trending-heading"
-                                        className="border-b border-border pb-4 font-serif text-2xl font-medium tracking-[-0.01em]"
+                                        className="font-serif text-3xl font-normal tracking-[-0.02em]"
                                     >
-                                        Trending
+                                        Trending <em className="text-primary">now</em>
                                     </h3>
 
-                                    <ol className="divide-y divide-border/60">
+                                    <ol className="mt-2">
                                         {trendingPosts.map((post, i) => (
-                                            <li key={post.id} className="group relative flex gap-4 py-5">
-                                                <span className="tnum w-6 shrink-0 pt-0.5 font-mono text-sm text-muted-foreground">
+                                            <li
+                                                key={post.id}
+                                                className="group relative flex items-baseline gap-4 border-t border-border/70 py-4 first:border-t-0"
+                                            >
+                                                <span className="tnum w-9 shrink-0 font-serif text-[2.4rem] font-light italic leading-none text-primary/70 transition-[color,transform] duration-300 group-hover:translate-x-0.5 group-hover:text-primary">
                                                     {i + 1}
                                                 </span>
 
                                                 <div className="min-w-0">
-                                                    <h4 className="line-clamp-2 text-[15px] font-medium leading-[1.35]">
+                                                    <h4 className="line-clamp-2 text-[15px] font-semibold leading-[1.35]">
                                                         <Link
                                                             to={`/app/${post.id}`}
                                                             className="transition-colors duration-150 after:absolute after:inset-0 after:content-[''] group-hover:text-primary"
@@ -261,7 +303,7 @@ export const Home = () => {
                                                         </Link>
                                                     </h4>
 
-                                                    <p className="tnum mt-1.5 text-[13px] text-muted-foreground">
+                                                    <p className="tnum mt-1 text-[13px] text-muted-foreground">
                                                         {post.author.username} · {formatRelativeDate(post.createdAt)}
                                                     </p>
                                                 </div>
@@ -271,18 +313,18 @@ export const Home = () => {
                                 </section>
                             )}
 
-                            <section className="rounded-xl border border-border bg-card p-6">
-                                <h3 className="font-serif text-2xl font-medium leading-tight tracking-[-0.01em]">
-                                    Have something to say?
+                            <section className="panel-warm overflow-hidden rounded-xl p-7">
+                                <h3 className="font-serif text-[2rem] font-normal leading-[1.05] tracking-[-0.02em]">
+                                    Have something <em>to say?</em>
                                 </h3>
 
-                                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                                    Drafts are saved privately until you publish.
+                                <p className="mt-3 text-sm leading-6 text-primary-foreground/85">
+                                    Drafts stay private until you publish.
                                 </p>
 
                                 <button
                                     onClick={() => navigate("/app/posts/new")}
-                                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors duration-150 hover:bg-foreground/85"
+                                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-background px-5 py-3 text-sm font-semibold text-foreground shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:-translate-y-0.5"
                                 >
                                     <PenLine className="size-4" aria-hidden />
                                     Write a story
@@ -318,8 +360,8 @@ function FeedRowSkeleton() {
 function HomeSkeleton() {
     return (
         <div className="min-h-screen bg-background" role="status" aria-label="Loading stories">
-            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
-                <div className="grid items-center gap-8 border-b border-border py-10 sm:py-14 lg:grid-cols-12 lg:gap-14">
+            <div className="hero-wash border-b border-border">
+                <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:px-12 lg:py-20">
                     <div className="order-2 space-y-4 lg:order-1 lg:col-span-7">
                         <div className="skeleton h-4 w-20" />
                         <div className="skeleton h-14 w-full" />
@@ -328,7 +370,8 @@ function HomeSkeleton() {
                     </div>
                     <div className="skeleton order-1 aspect-[4/3] lg:order-2 lg:col-span-5 lg:aspect-[4/5]" />
                 </div>
-
+            </div>
+            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
                 <div className="space-y-10 py-12">
                     <FeedRowSkeleton />
                     <FeedRowSkeleton />

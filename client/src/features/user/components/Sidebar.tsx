@@ -171,10 +171,11 @@ export function SideBar({
                 <NavLink
                     to="/app/posts/new"
                     className={`
-                        group relative flex h-10 items-center rounded-md
-                        bg-primary text-primary-foreground
-                        shadow-xs transition-colors duration-150
-                        hover:bg-primary/90
+                        group relative flex h-11 items-center rounded-lg
+                        bg-gradient-to-b from-[#B8603F] to-[#963F25] text-primary-foreground
+                        shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_20px_-10px_rgb(143_69_41/0.7)]
+                        transition-[transform,box-shadow] duration-300
+                        hover:-translate-y-0.5
                         ${isOpen ? "justify-between px-3.5" : "justify-center"}
                     `}
                 >
@@ -223,8 +224,8 @@ export function SideBar({
                                     transition-colors duration-150
                                     ${isOpen ? "gap-3 px-2.5" : "justify-center"}
                                     ${isActive
-                                        ? "bg-accent text-foreground"
-                                        : "text-muted-foreground hover:bg-accent/35 hover:text-foreground"
+                                        ? "bg-card text-foreground shadow-[inset_0_1px_0_var(--paper-hi),0_3px_10px_-4px_rgb(36_33_29/0.25)]"
+                                        : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
                                     }
                                 `}
                             >

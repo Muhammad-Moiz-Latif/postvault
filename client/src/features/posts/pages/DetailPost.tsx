@@ -19,6 +19,7 @@ import { useSavePost } from "../queries/useSavePost";
 import { useFollow } from "../../user/queries/useFollow";
 import { useAuth } from "../../../context/authContext";
 import { formatLongDate, readingTime } from "../../../lib/format";
+import { Words } from "../../../components/Fx";
 
 export const DetailPost = () => {
     const { postId } = useParams();
@@ -107,6 +108,8 @@ export const DetailPost = () => {
 
     return (
         <article className="min-h-screen bg-background">
+            <div className="read-progress" aria-hidden />
+
             {/* Reading bar */}
             <header className="sticky top-[72px] z-30 border-b border-border/70 bg-background">
                 <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
@@ -148,18 +151,34 @@ export const DetailPost = () => {
 
             <main>
                 {/* One text column for title, byline and body so everything shares a left edge. */}
-                <section className="enter mx-auto max-w-3xl px-5 pb-10 pt-12 sm:px-8 sm:pt-20">
+                <div className="hero-wash">
+                <section className="mx-auto max-w-3xl px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-20">
                     {post.status === "DRAFT" && (
                         <p className="mb-6 inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary">
                             Draft · only you can see this
                         </p>
                     )}
 
-                    <h1 className="font-serif text-[clamp(2.4rem,5.2vw,4rem)] font-medium leading-[1.04] tracking-[-0.03em] text-foreground">
-                        {post.title}
+                    {post.tags?.[0] && (
+                        <p className="enter mb-5 font-serif text-xl text-muted-foreground" style={{ "--i": 0 } as React.CSSProperties}>
+                            Filed under{" "}
+                            <button
+                                onClick={() => navigate(`/app/tag/${post.tags[0]}`)}
+                                className="italic text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary"
+                            >
+                                {post.tags[0]}
+                            </button>
+                        </p>
+                    )}
+
+                    <h1 className="font-serif text-[clamp(2.6rem,6.2vw,5rem)] font-normal leading-[0.98] tracking-[-0.035em] text-foreground">
+                        <Words text={post.title} />
                     </h1>
 
-                    <div className="mt-9 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div
+                        className="enter mt-10 flex flex-col gap-5 border-t border-foreground/15 pt-6 sm:flex-row sm:items-center sm:justify-between"
+                        style={{ "--i": 5 } as React.CSSProperties}
+                    >
                         <div className="flex items-center gap-3.5">
                             <button
                                 onClick={() => navigate(`/app/profile/${post.author.id}`)}
@@ -169,7 +188,7 @@ export const DetailPost = () => {
                                 <img
                                     src={post.author.img}
                                     alt=""
-                                    className="size-11 rounded-full object-cover ring-1 ring-border"
+                                    className="size-12 rounded-full object-cover ring-2 ring-card shadow-[0_6px_14px_-6px_rgb(36_33_29/0.4)]"
                                 />
                             </button>
 
@@ -201,13 +220,14 @@ export const DetailPost = () => {
                         )}
                     </div>
                 </section>
+                </div>
 
                 {post.img && (
-                    <figure className="mx-auto max-w-5xl px-0 sm:px-8">
+                    <figure className="enter relative mx-auto -mt-2 max-w-5xl px-0 sm:px-8" style={{ "--i": 6 } as React.CSSProperties}>
                         <img
                             src={post.img}
                             alt=""
-                            className="aspect-[16/8] w-full bg-muted object-cover sm:aspect-[16/7] sm:rounded-xl"
+                            className="aspect-[16/8] w-full bg-muted object-cover shadow-[0_28px_56px_-24px_rgb(36_33_29/0.5)] ring-1 ring-border sm:aspect-[16/7] sm:rounded-2xl"
                         />
                     </figure>
                 )}
@@ -236,7 +256,7 @@ export const DetailPost = () => {
                     </div>
 
                     {/* Engagement */}
-                    <div className="mt-14 flex items-center justify-between border-y border-border py-4">
+                    <div className="mt-14 flex items-center justify-between rounded-2xl border border-border bg-card px-3 py-3 shadow-[inset_0_1px_0_var(--paper-hi),0_10px_26px_-16px_rgb(36_33_29/0.25)]">
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => ReactToPost()}
@@ -250,7 +270,7 @@ export const DetailPost = () => {
                                     <Heart
                                         size={19}
                                         strokeWidth={1.5}
-                                        className={post.likedbyme ? "fill-primary text-primary" : "text-muted-foreground"}
+                                        className={post.likedbyme ? "heart-pop fill-primary text-primary" : "text-muted-foreground"}
                                     />
                                 </span>
                                 <span className={`tnum text-sm font-semibold ${post.likedbyme ? "text-primary" : "text-muted-foreground"}`}>
@@ -272,12 +292,13 @@ export const DetailPost = () => {
                 {/* Responses */}
                 <section className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8">
                     <div className="mb-8">
-                        <h2 className="font-serif text-3xl font-medium tracking-[-0.02em] text-foreground">
-                            Responses <span className="tnum text-muted-foreground">({post.commentcount})</span>
+                        <h2 className="font-serif text-[clamp(2.2rem,4vw,3rem)] font-normal leading-none tracking-[-0.03em] text-foreground">
+                            <em className="text-primary">Responses</em>{" "}
+                            <span className="tnum text-muted-foreground">({post.commentcount})</span>
                         </h2>
                     </div>
 
-                    <div className="mb-12 rounded-xl border border-border bg-card p-4 transition-colors duration-150 focus-within:border-primary/50 sm:p-5">
+                    <div className="mb-12 rounded-2xl border border-border bg-card p-4 shadow-[inset_0_1px_0_var(--paper-hi),0_10px_26px_-16px_rgb(36_33_29/0.25)] transition-[border-color,box-shadow] duration-200 focus-within:border-primary/60 focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent),0_10px_26px_-16px_rgb(36_33_29/0.25)] sm:p-5">
                         <label htmlFor="response" className="sr-only">
                             Your response
                         </label>
