@@ -10,6 +10,7 @@ import { InfiniteSentinel } from "../../../components/InfiniteSentinel";
 import { ConfirmModal, EmptyState, PageHeader, PageSkeleton, PrimaryAction } from "../../../components/PageKit";
 import { formatLongDate } from "../../../lib/format";
 import type { MyPost } from "../../types";
+import { cld } from "../../../lib/image";
 
 type FilterType = "ALL" | "DRAFT" | "PUBLISHED";
 
@@ -190,7 +191,7 @@ export default function MyPosts() {
                                             <img
                                                 loading="lazy"
                                                 decoding="async"
-                                                src={post.img}
+                                                {...cld(post.img, { w: 168, h: 120 })}
                                                 alt=""
                                                 className="size-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.04]"
                                             />

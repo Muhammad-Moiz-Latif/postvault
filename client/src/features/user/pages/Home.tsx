@@ -6,6 +6,7 @@ import { PostCard } from "../../posts/components/PostCard";
 import { useAllPosts } from "../../posts/queries/useAllPosts";
 import { formatLongDate, formatRelativeDate, readingTime } from "../../../lib/format";
 import { Stamp, Tilt, Words } from "../../../components/Fx";
+import { cld } from "../../../lib/image";
 
 export const Home = () => {
     const navigate = useNavigate();
@@ -152,7 +153,7 @@ export const Home = () => {
                                 className="inline-flex items-center gap-2.5 text-sm font-semibold hover:text-primary"
                             >
                                 <img
-                                    src={leadPost.author.img}
+                                    {...cld(leadPost.author.img, { w: 36, h: 36 })}
                                     alt=""
                                     decoding="async"
                                     className="size-9 rounded-full object-cover ring-2 ring-card"
@@ -188,7 +189,8 @@ export const Home = () => {
                             <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted shadow-[0_24px_48px_-20px_rgb(36_33_29/0.45)] ring-1 ring-border lg:aspect-[4/5]">
                                 {leadPost.img && (
                                     <img
-                                        src={leadPost.img}
+                                        {...cld(leadPost.img, { w: 560, h: 700 })}
+                                        fetchPriority="high"
                                         alt=""
                                         decoding="async"
                                         className="size-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.05]"

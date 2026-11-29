@@ -9,6 +9,7 @@ import { Link } from "react-router";
 import { useAuth } from "../../../context/authContext";
 import { useUserProfile } from "../queries/useProfile";
 import { useSidebar } from "../../../context/sidebarContext";
+import { cld } from "../../../lib/image";
 
 export function Navbar({ isOpen }: { isOpen: boolean }) {
     const { auth } = useAuth();
@@ -100,7 +101,7 @@ export function Navbar({ isOpen }: { isOpen: boolean }) {
                             aria-label="Your profile"
                         >
                             <img
-                                src={profile?.img || ""}
+                                {...cld(profile?.img, { w: 32, h: 32 })}
                                 alt=""
                                 className="size-8 rounded-full object-cover ring-1 ring-border/70"
                             />

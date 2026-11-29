@@ -8,6 +8,7 @@ import { useAuth } from "../../../context/authContext";
 import { useDeleteComment } from "../queries/useDeleteComment";
 import { useEditComment } from "../queries/useEditComment";
 import { Heart, MoreVertical, Loader2 } from "lucide-react";
+import { cld } from "../../../lib/image";
 
 interface CommentProps {
     comment: CommentsinDetailedPost;
@@ -119,7 +120,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
         <div className={depth > 0 ? "ml-5 sm:ml-12 pl-4 sm:pl-6 border-l border-border" : ""}>
             <div className="flex gap-3.5">
                 <img loading="lazy" decoding="async"
-                    src={comment.author.img}
+                    {...cld(comment.author.img, { w: 40, h: 40 })}
                     alt={comment.author.username}
                     className="size-9 sm:size-10 rounded-full object-cover shrink-0 ring-1 ring-border"
                 />
