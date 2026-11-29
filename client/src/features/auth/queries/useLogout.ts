@@ -9,7 +9,7 @@ export function useLogout() {
         onSuccess: () => {
             setAuth({ access_token: "", user_id: '' });
         },
-        onError: (error: any) => {
+        onError: (error: unknown) => {
             console.error(error);
         }
     });

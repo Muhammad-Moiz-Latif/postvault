@@ -8,6 +8,7 @@ export function useDeleteComment(postId: string) {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['all-posts'] });
             queryClient.invalidateQueries({ queryKey: ['post', postId] });
+            queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
         }
     });
 };

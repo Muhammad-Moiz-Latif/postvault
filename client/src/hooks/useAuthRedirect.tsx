@@ -22,7 +22,7 @@ export function useAuthRedirect() {
                 if (response.access_token) {
                     setAuth({
                         access_token: response.access_token,
-                        user_id: response.data?.userId!
+                        user_id: response.data?.userId ?? ""
                     });
                 } else {
                     // No token, redirect to auth

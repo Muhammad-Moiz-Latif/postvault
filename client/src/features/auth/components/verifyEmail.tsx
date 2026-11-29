@@ -1,10 +1,11 @@
+import { getErrorMessage } from "../../../lib/utils";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
 } from "../components/ui/input-otp"
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { toast } from 'sonner';
 import { useEmailVerify } from "../queries/useEmailVerify";
 import { useNavigate } from "react-router";
@@ -25,22 +26,15 @@ export const VerifyEmail = ({
     const [errorMessage, setErrorMessage] = useState("");
     const { mutate, isPending } = useEmailVerify();
 
-    // Auto-verify when OTP is complete
-    useEffect(() => {
-        if (value.length === 6 && !isPending && !isSuccess) {
-            handleClick();
-        }
-    }, [value]);
-
-    async function handleClick() {
-        if (value.length !== 6) {
+    const handleVerify = useCallback((otp: string) => {
+        if (otp.length !== 6) {
             toast.error("Please enter all 6 digits");
             return;
         }
 
         setErrorMessage("");
 
-        mutate({ otp: value, tokenId }, {
+        mutate({ otp, tokenId }, {
             onSuccess: (response) => {
                 if (response.success) {
                     setIsSuccess(true);
@@ -54,14 +48,14 @@ export const VerifyEmail = ({
                     }, 2000);
                 };
             },
-            onError: (error: any) => {
-                const message = error?.response?.data?.message || "Verification failed. Please try again.";
+            onError: (error) => {
+                const message = getErrorMessage(error, "Verification failed. Please try again.");
                 setErrorMessage(message);
                 toast.error(message);
                 setValue("");
             }
         });
-    };
+    }, [tokenId, mutate, navigate, setVerifyModal, setIsLogin]);
 
     return (
         <div className="relative w-full max-w-md mx-auto bg-background rounded-2xl border border-border/60 shadow-2xl p-8 sm:p-10 overflow-hidden">
@@ -162,6 +156,8 @@ export const VerifyEmail = ({
                                 maxLength={6}
                                 pattern={REGEXP_ONLY_DIGITS}
                                 value={value}
+                                // Verify automatically as soon as the 6th digit is entered
+                                onComplete={(otp) => { if (!isPending && !isSuccess) handleVerify(otp); }}
                                 onChange={(e) => {
                                     setValue(e);
                                     setErrorMessage("");
@@ -203,7 +199,7 @@ export const VerifyEmail = ({
 
                             {/* Verify Button */}
                             <button
-                                onClick={handleClick}
+                                onClick={() => handleVerify(value)}
                                 disabled={isPending || value.length !== 6}
                                 className="w-full group py-3.5 rounded-xl bg-foreground text-background font-sans text-sm font-semibold hover:bg-foreground/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >

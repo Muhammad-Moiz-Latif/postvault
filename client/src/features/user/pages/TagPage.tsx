@@ -1,3 +1,4 @@
+import type { FeedPost } from "../../types";
 import { PostCard } from "../../posts/components/PostCard";
 import { useAllPosts } from "../../posts/queries/useAllPosts";
 import { useInView } from "react-intersection-observer";
@@ -38,7 +39,7 @@ export const TagPage = () => {
     const tagFilteredPosts = useMemo(() => {
         if (!data?.pages || !tag) return [];
 
-        const allPosts: any[] = [];
+        const allPosts: FeedPost[] = [];
 
         data.pages.forEach((page) => {
             const posts = page.data?.posts || [];
@@ -325,7 +326,7 @@ export const TagPage = () => {
                             {/* Image */}
                             <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted lg:aspect-auto lg:min-h-[410px]">
                                 {heroPost.img && (
-                                    <img
+                                    <img loading="lazy" decoding="async"
                                         src={heroPost.img}
                                         alt={heroPost.title}
                                         className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -345,7 +346,7 @@ export const TagPage = () => {
                             {/* Story */}
                             <div className="flex flex-col justify-center lg:py-5">
                                 <div className="flex items-center gap-2">
-                                    <img
+                                    <img loading="lazy" decoding="async"
                                         src={heroPost.author.img}
                                         alt={heroPost.author.username}
                                         className="size-7 rounded-full object-cover ring-1 ring-border"

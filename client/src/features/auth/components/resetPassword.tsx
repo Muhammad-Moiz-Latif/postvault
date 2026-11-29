@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../../../lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
@@ -63,7 +64,7 @@ export const ResetPassword = () => {
                 };
             },
             onError: (error) => {
-                setErrorMessage(error.response?.data?.message || "Something went wrong. Please try again.");
+                setErrorMessage(getErrorMessage(error));
                 console.error(error);
             }
         })
@@ -97,7 +98,6 @@ export const ResetPassword = () => {
             </div>
 
             {/* Paper texture */}
-            <div className="pointer-events-none fixed inset-0 z-0 bg-[url('/paper-noise.png')] opacity-[0.018] mix-blend-soft-light" />
 
             <div className="relative z-10 w-full max-w-md">
                 {/* Back button */}

@@ -1,209 +1,122 @@
 import { Request, Response } from 'express';
-import { userService } from './user.service';
+import { MyPostsStatus, userService } from './user.service';
+import { isUuid, parseLimit, parseOffset } from '../../utils/pagination';
+
+// Async handlers: rejected promises reach the global error handler
+// (Express 5), and params / bodies are validated in user.route.ts.
+
+const page = (req: Request, fallbackLimit = 20) => ({
+    limit: parseLimit(req.query.limit, fallbackLimit, 50),
+    offset: parseOffset(req.query.offset),
+});
+
+const toStatus = (value: unknown): MyPostsStatus =>
+    value === 'DRAFT' || value === 'PUBLISHED' ? value : 'ALL';
 
 export const userController = {
 
+    // GET /user/posts?status=ALL|DRAFT|PUBLISHED&cursor=<postId>&limit=
     async getUserPosts(req: Request, res: Response) {
-        try {
-            const userId = req.user?.id;
+        const userId = req.user!.id;
+        const cursor = req.query.cursor;
 
-            if (!userId) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Not Authorized'
-                });
-            };
+        if (cursor !== undefined && !isUuid(cursor)) {
+            return res.status(400).json({ success: false, message: "Invalid cursor" });
+        }
 
-            const getUserPosts = await userService.getUserPosts(userId);
+        const limit = parseLimit(req.query.limit, 12, 30);
+        const status = toStatus(req.query.status);
 
-            if (getUserPosts) {
-                return res.status(200).json({
-                    success: true,
-                    message: "retrieved user posts successfully",
-                    data: getUserPosts
-                });
-            } else {
-                return res.status(400).json({
-                    sucess: false,
-                    message: 'unable to retreive user posts'
-                })
-            };
+        // Totals only travel with the first page; later pages are just rows.
+        const [posts, stats] = await Promise.all([
+            userService.getUserPosts(userId, status, limit, cursor as string | undefined),
+            cursor ? Promise.resolve(undefined) : userService.getUserPostStats(userId),
+        ]);
 
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({
-                success: false,
-                message: "Internal server error"
-            });
-        };
+        return res.status(200).json({
+            success: true,
+            message: "retrieved user posts successfully",
+            data: { ...posts, stats }
+        });
     },
 
     async getUserProfile(req: Request, res: Response) {
-        try {
-            const userId = req.params.userId as string;
+        const profile = await userService.getUserProfile(req.params.userId as string, req.user!.id);
 
-            if (!userId) {
-                return res.status(400).json({
-                    success: false,
-                    message: "User not Authorized"
-                });
-            };
-
-            const getUserProfile = await userService.getUserProfile(userId);
-
-            if (getUserProfile) {
-                return res.status(200).json({
-                    success: true,
-                    message: "retrieved user profile succssfully",
-                    data: getUserProfile
-                });
-            } else {
-                return res.status(400).json({
-                    success: false,
-                    message: "unable to retrieve user profile"
-                });
-            };
-
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({
+        if (!profile) {
+            return res.status(404).json({
                 success: false,
-                message: 'Internal server error'
+                message: "User not found"
             });
-        };
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "retrieved user profile succssfully",
+            data: profile
+        });
     },
 
-    async getSavedPosts(req: Request, res: Response) {
-        try {
-            const userId = req.user?.id;
+    async getProfilePosts(req: Request, res: Response) {
+        const { limit, offset } = page(req);
+        const data = await userService.getProfilePosts(req.params.userId as string, limit, offset);
 
-            if (!userId) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Unauthorized User"
-                });
-            };
+        return res.status(200).json({ success: true, message: "Retrieved posts successfully", data });
+    },
 
-            const savedPosts = await userService.SavedPosts(userId);
+    // Liked posts are private to the signed-in user.
+    async getLikedPosts(req: Request, res: Response) {
+        const { limit, offset } = page(req);
+        const data = await userService.getLikedPosts(req.user!.id, limit, offset);
 
-            if (savedPosts) {
-                return res.status(200).json({
-                    success: true,
-                    message: "Retrieved saved posts successfully",
-                    data: savedPosts
-                })
-            };
-
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({
-                success: false,
-                message: "Internal server error"
-            });
-        };
+        return res.status(200).json({ success: true, message: "Retrieved liked posts successfully", data });
     },
 
     async FollowUser(req: Request, res: Response) {
-        try {
-            const { followingId } = req.body;
-            const userId = req.user?.id;
+        const { followingId } = req.body;
+        const userId = req.user!.id;
 
-            if (!userId) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Unauthorized User"
-                });
-            };
-
-            const following = await userService.isFollowing(userId);
-
-            if (following && following.createdAt) {
-                //un-follow the cunt
-                const unfollowed = await userService.UnFollowedUser(userId, followingId);
-                if (unfollowed) {
-                    return res.status(200).json({
-                        success: true,
-                        action: "Unfollowed",
-                        message: "Account has been unfollowed"
-                    });
-                };
-            } else {
-                // follow the cunt
-                const followed = await userService.FollowUser(userId, followingId);
-                if (followed) {
-                    return res.status(200).json({
-                        success: true,
-                        action: "Followed",
-                        message: "Started following account"
-                    });
-                };
-            };
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({
+        if (followingId === userId) {
+            return res.status(400).json({
                 success: false,
-                message: "Internal server error"
+                message: "You cannot follow yourself"
             });
         }
+
+        const target = await userService.userExists(followingId);
+
+        if (!target) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        const action = await userService.toggleFollow(userId, followingId);
+
+        return res.status(200).json({
+            success: true,
+            action,
+            message: action === 'Followed' ? "Started following account" : "Account has been unfollowed"
+        });
     },
 
+    // `/followers` and `/following` act on the signed-in user, while
+    // `/profile/:userId/followers` acts on whichever profile is being viewed.
     async getFollowers(req: Request, res: Response) {
-        try {
-            const userId = req.user?.id;
+        const { limit, offset } = page(req);
+        const userId = (req.params.userId as string | undefined) ?? req.user!.id;
+        const data = await userService.getFollowers(userId, limit, offset);
 
-            if (!userId) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Unauthorized User"
-                });
-            };
-
-            const myFollowers = await userService.getFollowers(userId);
-
-            if (myFollowers) {
-                return res.status(200).json({
-                    status: true,
-                    message: "Retrieved all of your followers",
-                    data: myFollowers
-                });
-            };
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({
-                success: false,
-                message: "Internal server error"
-            });
-        }
+        return res.status(200).json({ success: true, message: "Retrieved followers", data });
     },
 
-    async MyFollowings(req: Request, res: Response) {
-        try {
-            const userId = req.user?.id;
+    async getFollowings(req: Request, res: Response) {
+        const { limit, offset } = page(req);
+        const userId = (req.params.userId as string | undefined) ?? req.user!.id;
+        const data = await userService.getFollowings(userId, limit, offset);
 
-            if (!userId) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Unauthorized User"
-                });
-            };
-
-            const followings = await userService.myFollowings(userId);
-
-            if (followings) {
-                return res.status(200).json({
-                    status: true,
-                    message: "Retreived accounts you follow successfully",
-                    data: followings
-                });
-            };
-
-        } catch (error) {
-            console.error(error);
-            return res.status(500).json({
-                success: false,
-                message: "Internal server error"
-            });
-        }
+        return res.status(200).json({ success: true, message: "Retrieved accounts followed", data });
     },
-    
-}
+
+};

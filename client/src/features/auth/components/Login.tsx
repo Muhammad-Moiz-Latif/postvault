@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../../../lib/utils";
 import { z } from "zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,11 +8,11 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router";
 import { useState } from "react";
 import EnterEmail from "./ui/input-email";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo.webp";
 import google from "../../../assets/google.png";
 import show from "../../../assets/show.png";
 import hide from "../../../assets/eye.png";
-import bg from "../../../assets/bg1.jfif";
+import bg from "../../../assets/bg1.webp";
 import { ArrowRight, KeyRound, Mail } from "lucide-react";
 import { EditorialPanel } from "./EditorialPanel";
 
@@ -91,7 +92,7 @@ export default function Login({
 
                     setAuth({
                         access_token: response.access_token!,
-                        user_id: response.data?._id!,
+                        user_id: response.data?._id ?? "",
                     });
 
                     reset();
@@ -102,11 +103,8 @@ export default function Login({
                 }
             },
 
-            onError: (error: any) => {
-                setErrorMessage(
-                    error?.response?.data?.message ||
-                    "Something went wrong. Please try again."
-                );
+            onError: (error) => {
+                setErrorMessage(getErrorMessage(error));
 
                 console.error("Login error in component:", error);
             },
@@ -135,7 +133,6 @@ export default function Login({
             {/* PAPER ATMOSPHERE */}
             {/* ========================================= */}
 
-            <div className="pointer-events-none fixed inset-0 z-50 bg-[url('/paper-noise.png')] opacity-[0.018] mix-blend-soft-light" />
 
             <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
                 <div className="glow-breathe absolute -left-40 top-[-15rem] size-[35rem] rounded-full bg-primary/[0.035] blur-3xl" />

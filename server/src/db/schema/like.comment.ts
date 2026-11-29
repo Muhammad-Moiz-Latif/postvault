@@ -10,7 +10,8 @@ export const likeCommentTable = pgTable("likecomment", (t) => ({
     createdAt: t.timestamp("createdAt").defaultNow(),
 }), table => ({
     uniqueUserComment: uniqueIndex("unique_user_comment").on(table.authorId, table.commentId),
-    likeCommentIndex: index("like_comment_idx").on(table.id)
+    // The unique index above already serves lookups by author; this one serves "likes of a comment".
+    likeCommentIndex: index("like_comment_comment_idx").on(table.commentId)
 }));
 
 export const likeCommentRelations = relations(likeCommentTable, ({ one }) => ({

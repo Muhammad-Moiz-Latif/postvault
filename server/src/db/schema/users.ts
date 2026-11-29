@@ -1,5 +1,4 @@
 import { relations } from "drizzle-orm";
-import { index } from "drizzle-orm/pg-core";
 import { pgEnum } from "drizzle-orm/pg-core";
 import { pgTable } from "drizzle-orm/pg-core";
 import { PostTable } from "./posts";
@@ -21,12 +20,7 @@ export const UserTable = pgTable("users", (t) => ({
     authType: AuthType("authType").default("CREDENTIALS").notNull(),
     status: AccountStatus("status").default("PENDING").notNull(),
     createdAt: t.timestamp("createdAt").defaultNow().notNull()
-}), table => {
-    return {
-        emailIndex: index("email_idx").on(table.email),
-        usernameIndex: index("username_idx").on(table.username),
-    }
-});
+}));
 
 export const userRelations = relations(UserTable, ({ many }) => ({
     posts: many(PostTable),

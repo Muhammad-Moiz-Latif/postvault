@@ -44,6 +44,9 @@ export function useReactToPost(postId: string) {
         onSettled: () => {
             queryClient.invalidateQueries({ queryKey: ["post", postId] });
             queryClient.invalidateQueries({ queryKey: ['all-posts'] });
+            // the "liked" tab and the liked count on the profile
+            queryClient.invalidateQueries({ queryKey: ['liked-posts'] });
+            queryClient.invalidateQueries({ queryKey: ['profile'] });
         },
     });
 }

@@ -1,129 +1,169 @@
-import { drizzle } from 'drizzle-orm/node-postgres';
 import "dotenv/config";
 import bcrypt from 'bcrypt';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { db } from '../../db';
 import { UserTable } from '../../db/schema/users';
 import { verificationTokenTable } from '../../db/schema/verify.token';
 
+const BCRYPT_ROUNDS = 10;
 
-const db = drizzle(process.env.DATABASE_URL!);
+type TokenType = "EMAIL_VERIFICATION" | "PASSWORD_RESET";
+
+// How long each kind of token stays valid. These match what the emails promise.
+const TOKEN_TTL_MS: Record<TokenType, number> = {
+    EMAIL_VERIFICATION: 10 * 60 * 1000, // 10 minutes
+    PASSWORD_RESET: 60 * 60 * 1000,     // 1 hour
+};
+
+// Never hand the password hash (or other internals) back to a controller that
+// might serialise it into a response.
+const publicUserColumns = {
+    id: UserTable.id,
+    username: UserTable.username,
+    email: UserTable.email,
+    img: UserTable.img,
+    createdAt: UserTable.createdAt,
+};
 
 export const authService = {
 
     async createUserAccount(name: string, email: string, password: string, imgURL: string | null) {
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const createUser = await db.insert(UserTable).values({
+        const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const [user] = await db.insert(UserTable).values({
             username: name,
             email,
             password: hashedPassword,
             img: imgURL
         }).returning();
-        return createUser;
+        return user;
     },
 
-    async createGoogleUser(email: string, username: string, img: string) {
-        const createUser = await db.insert(UserTable).values({
+    // Someone who signed up but never verified is re-submitting the form: keep
+    // what they typed this time rather than silently discarding it.
+    async refreshPendingAccount(userId: string, name: string, password: string, imgURL: string | null) {
+        const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const [user] = await db.update(UserTable).set({
+            username: name,
+            password: hashedPassword,
+            ...(imgURL ? { img: imgURL } : {}),
+        }).where(and(
+            eq(UserTable.id, userId),
+            eq(UserTable.status, 'PENDING')
+        )).returning();
+        return user;
+    },
+
+    async createGoogleUser(email: string, username: string, img: string | null) {
+        const [user] = await db.insert(UserTable).values({
             username,
             email,
             img,
             authType: "GOOGLE",
             status: "VERIFIED"
         }).returning();
-        return createUser[0];
+        return user;
     },
 
-    async findUserViaCredentials(name: string, email: string) {
-        const findUser = await db.select().from(UserTable).where(or(
-            eq(UserTable.username, name),
-            eq(UserTable.email, email)
-        )).limit(1);
+    // Attach Google to an existing email/password account.
+    //  - username / img are left alone (the user may have customised them);
+    //    the Google avatar is only used when the account has none.
+    //  - If the credentials account was never verified, its password was set by
+    //    someone who never proved they own the email, so it is discarded. This
+    //    stops "pre-registration" account takeover.
+    async linkGoogleToAccount(user: { id: string; status: string; img: string | null }, googleImg: string | null) {
+        const wasVerified = user.status === 'VERIFIED';
 
-        const theUser = findUser[0];
-        return theUser;
+        const [linked] = await db.update(UserTable).set({
+            authType: wasVerified ? 'BOTH' : 'GOOGLE',
+            status: 'VERIFIED',
+            ...(wasVerified ? {} : { password: null }),
+            ...(!user.img && googleImg ? { img: googleImg } : {}),
+        }).where(eq(UserTable.id, user.id)).returning();
+
+        return linked;
     },
 
-    async linkUserWithCredentialsAndGoogle(email: string, username: string, img: string) {
-        const linkedUser = await db.update(UserTable).set({
-            email,
-            username,
-            img,
-            authType: 'BOTH',
-            status: 'VERIFIED'
-        }).where(eq(UserTable.email, email)).returning();
+    // Replaces any older token of the same type for this user, so only the most
+    // recent OTP / reset link is ever valid.
+    async createVerificationToken(userId: string, token: string, type: TokenType) {
+        await db.delete(verificationTokenTable).where(and(
+            eq(verificationTokenTable.userId, userId),
+            eq(verificationTokenTable.type, type)
+        ));
 
-        return linkedUser[0];
-    },
-
-    async createVerificationToken(userId: string, randomOTP: string, type: "EMAIL_VERIFICATION" | "PASSWORD_RESET") {
-        const tokens = await db.insert(verificationTokenTable).values({
+        const [created] = await db.insert(verificationTokenTable).values({
             userId,
-            token: randomOTP,
+            token,
             createdAt: new Date(),
             type,
-            expiresAt: new Date(Date.now() + 15 * 60 * 1000) //15 minute's
+            expiresAt: new Date(Date.now() + TOKEN_TTL_MS[type])
         }).returning();
 
-        const token = tokens[0];
+        return created;
+    },
+
+    async findEmailVerificationToken(tokenId: string) {
+        const [token] = await db.select().from(verificationTokenTable).where(and(
+            eq(verificationTokenTable.id, tokenId),
+            eq(verificationTokenTable.type, 'EMAIL_VERIFICATION')
+        )).limit(1);
 
         return token;
     },
 
-    async verifyEmailToken(tokenId: string, otp: string) {
-        const getToken = await db.select().from(verificationTokenTable).where(and(
-            eq(verificationTokenTable.id, tokenId),
-            eq(verificationTokenTable.token, otp)
-        ));
-        return getToken;
-    },
-
-    async verifyResetToken(resetToken: string) {
-        const [getToken] = await db.select().from(verificationTokenTable).where(and(
+    async findResetToken(resetToken: string) {
+        const [token] = await db.select().from(verificationTokenTable).where(and(
             eq(verificationTokenTable.token, resetToken),
             eq(verificationTokenTable.type, 'PASSWORD_RESET'),
-        ));
+        )).limit(1);
 
-        return getToken;
+        return token;
+    },
+
+    async deleteToken(tokenId: string) {
+        await db.delete(verificationTokenTable).where(eq(verificationTokenTable.id, tokenId));
     },
 
     async updatePassword(userId: string, password: string) {
-        const hashPassword = await bcrypt.hash(password, 10);
-        const [updatePassword] = await db.update(UserTable).set({
+        const hashPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const [user] = await db.update(UserTable).set({
             password: hashPassword
-        }).where(eq(UserTable.id, userId)).returning();
+        }).where(eq(UserTable.id, userId)).returning(publicUserColumns);
 
-        return updatePassword;
+        return user;
     },
 
+    // Resolves the user a verification token belongs to (token id -> user).
     async getUserThroughEmailToken(tokenId: string) {
-        const getTokenData = await db.select().from(verificationTokenTable).rightJoin(UserTable,
-            eq(UserTable.id, tokenId)
-        );
+        const [row] = await db.select({
+            id: UserTable.id,
+            email: UserTable.email,
+            status: UserTable.status,
+        }).from(verificationTokenTable)
+            .innerJoin(UserTable, eq(UserTable.id, verificationTokenTable.userId))
+            .where(and(
+                eq(verificationTokenTable.id, tokenId),
+                eq(verificationTokenTable.type, 'EMAIL_VERIFICATION')
+            ))
+            .limit(1);
 
-        const bothData = getTokenData[0];
-
-        return bothData;
+        return row;
     },
 
     async updateUserAccount(userId: string) {
-        const update = await db.update(UserTable).set({ status: 'VERIFIED' }).where(
+        const [user] = await db.update(UserTable).set({ status: 'VERIFIED' }).where(
             eq(UserTable.id, userId)
-        ).returning();
+        ).returning(publicUserColumns);
 
-        const updatedAccount = update[0];
-
-        return updatedAccount;
+        return user;
     },
 
     async verifyUser(email: string) {
-        const users = await db
+        const [user] = await db
             .select()
             .from(UserTable)
-            .where(
-                eq(UserTable.email, email),
-            )
+            .where(eq(UserTable.email, email))
             .limit(1);
-
-        const user = users[0];
 
         return user;
     }

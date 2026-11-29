@@ -2,19 +2,18 @@ import cloudinary from '../config/cloudinary';
 
 type UploadInput = Buffer | string;
 
-
 export default async function uploadImage(input: UploadInput): Promise<string> {
 
     let buffer: Buffer;
     // If input is a URL, download it first
     if (typeof input === 'string') {
-        try {
-            const response = await fetch(input);
-            const arrayBuffer = await response.arrayBuffer();
-            buffer = Buffer.from(arrayBuffer);
-        } catch (error) {
-            throw new Error(`Failed to download image from URL: ${error}`);
+        const response = await fetch(input, { signal: AbortSignal.timeout(10_000) });
+
+        if (!response.ok) {
+            throw new Error(`Failed to download image from URL: HTTP ${response.status}`);
         }
+
+        buffer = Buffer.from(await response.arrayBuffer());
     } else {
         buffer = input;
     };

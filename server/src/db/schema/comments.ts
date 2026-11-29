@@ -14,7 +14,9 @@ export const CommentTable = pgTable("comments", (t) => ({
     createdAt: t.timestamp("createdAt").defaultNow(),
     updatedAt: t.timestamp("updatedAt").defaultNow(), 
 }), table => ({
-    commentIndex: index("comment_idx").on(table.id)
+    // Every comment lookup is by post (top level) or by parent (replies).
+    postIdx: index("comment_post_idx").on(table.postId, table.createdAt),
+    parentIdx: index("comment_parent_idx").on(table.parentId),
 }));
 
 export const CommentRelations = relations(CommentTable, ({ one, many }) => ({

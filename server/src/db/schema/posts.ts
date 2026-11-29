@@ -23,10 +23,10 @@ export const PostTable = pgTable("posts", (t) => ({
     publishedAt: t.timestamp("publishedAt").defaultNow()
 }), table => {
     return {
-        postTitleIndex: index("post_title_idx").on(table.title),
-        postStatusIndex: index("post_status_idx").on(table.status),
-        authorIdIndex: index("post_author_idx").on(table.authorId),
-        createdAtIndex: index("post_created_idx").on(table.createdAt),
+        // Feed: WHERE status = 'PUBLISHED' ORDER BY createdAt DESC, id DESC
+        feedIndex: index("post_feed_idx").on(table.status, table.createdAt.desc(), table.id.desc()),
+        // "My posts": WHERE authorId = ? ORDER BY createdAt DESC
+        authorFeedIndex: index("post_author_created_idx").on(table.authorId, table.createdAt.desc(), table.id.desc()),
     }
 });
 

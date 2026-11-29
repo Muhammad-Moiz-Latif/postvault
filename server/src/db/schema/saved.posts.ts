@@ -1,4 +1,4 @@
-import { pgTable, primaryKey } from "drizzle-orm/pg-core";
+import { index, pgTable, primaryKey } from "drizzle-orm/pg-core";
 import { UserTable } from "./users";
 import { PostTable } from "./posts";
 
@@ -15,5 +15,6 @@ export const savedPostTable = pgTable("saved_posts", (t) => ({
 }), (table) => {
     return {
         pk: primaryKey({ columns: [table.userId, table.postId] }),
+        postIdx: index("saved_post_idx").on(table.postId),
     }
 });

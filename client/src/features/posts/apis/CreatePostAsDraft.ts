@@ -5,8 +5,8 @@ import type { PostSchemaType } from "../pages/CreatePost";
 export async function CreateDraftPost(Data: PostSchemaType) {
     const formData = new FormData();
     formData.append("status", "DRAFT");
-    Data.title ? formData.append("title", Data.title) : formData.append("title", "");
-    Data.paragraph ? formData.append("paragraph", Data.paragraph) : formData.append("paragraph", "");
+    formData.append("title", Data.title || "");
+    formData.append("paragraph", Data.paragraph || "");
     if (Data.image && Data.image.length > 0) formData.append("image", Data.image[0]);
     const tags = Data.tags.map((tag) => tag.value);
     if (tags && tags.length > 0) {

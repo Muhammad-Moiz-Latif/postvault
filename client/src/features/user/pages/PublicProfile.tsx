@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useMyProfile } from "../queries/useMyProfile";
+import { useProfileFollowers, useProfileFollowings, useProfilePosts } from "../queries/useProfileLists";
+import { flattenOffsetPages } from "../../../lib/pagination";
+import { PeopleCollection, PostCollection } from "../components/ProfileCollections";
 import { useNavigate, useParams } from "react-router";
 import {
     Users,
@@ -9,8 +12,6 @@ import {
     Mail,
     CalendarDays,
     BookOpen,
-    Heart,
-    MessageCircle,
     ArrowUpRight,
     UserPlus,
     UserCheck,
@@ -18,29 +19,21 @@ import {
 
 type TabType = "posts" | "followers" | "followings";
 
-interface PublicPost {
-    id: string;
-    title: string;
-    paragraph: string;
-    img: string;
-    publishedAt: string;
-    tags: string[];
-    likes: number;
-    comments: number;
-    author?: {
-        id: string;
-        username: string;
-        img: string;
-    };
-}
-
 export default function PublicProfile() {
     const { userId } = useParams<{ userId: string }>();
     const { data: profileData, isLoading: isProfileLoading } = useMyProfile(userId || "");
     const [activeTab, setActiveTab] = useState<TabType>("posts");
     const navigate = useNavigate();
 
+    // Each tab loads (and paginates) its own list, only once it is opened.
+    const postsQuery = useProfilePosts(userId || "", activeTab === "posts");
+    const followersQuery = useProfileFollowers(userId || "", activeTab === "followers");
+    const followingsQuery = useProfileFollowings(userId || "", activeTab === "followings");
+
     const profile = profileData?.data;
+    const publishedPosts = flattenOffsetPages(postsQuery.data?.pages);
+    const followers = flattenOffsetPages(followersQuery.data?.pages);
+    const followings = flattenOffsetPages(followingsQuery.data?.pages);
 
     if (isProfileLoading) {
         return (
@@ -102,14 +95,13 @@ export default function PublicProfile() {
         );
     }
 
-    const publishedPosts: PublicPost[] = profile.posts ?? [];
-
+    // Totals come from the server so they stay right however many pages are loaded.
     const stats = {
-        posts: publishedPosts.length,
-        followers: profile.followers?.length ?? 0,
-        followings: profile.followings?.length ?? 0,
-        totalLikes: publishedPosts.reduce((acc: number, post: PublicPost) => acc + (post.likes || 0), 0),
-        totalComments: publishedPosts.reduce((acc: number, post: PublicPost) => acc + (post.comments || 0), 0),
+        posts: profile.counts.posts,
+        followers: profile.counts.followers,
+        followings: profile.counts.followings,
+        totalLikes: profile.counts.totalLikes,
+        totalComments: profile.counts.totalComments,
     };
 
     const memberSince = new Date(profile.createdAt).toLocaleDateString("en-US", {
@@ -357,6 +349,9 @@ export default function PublicProfile() {
                                     emptyTitle="No posts yet."
                                     emptyDescription={`${profile.username} hasn't published any stories yet. Check back soon!`}
                                     posts={publishedPosts}
+                                    hasNextPage={postsQuery.hasNextPage}
+                                    isFetchingNextPage={postsQuery.isFetchingNextPage}
+                                    fetchNextPage={postsQuery.fetchNextPage}
                                     onNavigate={navigate}
                                     formatDate={formatDate}
                                     dateKey="publishedAt"
@@ -379,7 +374,10 @@ export default function PublicProfile() {
                                     }
                                     emptyTitle="No followers yet."
                                     emptyDescription={`${profile.username} hasn't been followed yet.`}
-                                    people={profile.followers ?? []}
+                                    people={followers}
+                                    hasNextPage={followersQuery.hasNextPage}
+                                    isFetchingNextPage={followersQuery.isFetchingNextPage}
+                                    fetchNextPage={followersQuery.fetchNextPage}
                                     navigate={navigate}
                                     dateLabel="Followed"
                                 />
@@ -399,7 +397,10 @@ export default function PublicProfile() {
                                     }
                                     emptyTitle="Not following anyone yet."
                                     emptyDescription={`${profile.username} isn't following anyone yet.`}
-                                    people={profile.followings ?? []}
+                                    people={followings}
+                                    hasNextPage={followingsQuery.hasNextPage}
+                                    isFetchingNextPage={followingsQuery.isFetchingNextPage}
+                                    fetchNextPage={followingsQuery.fetchNextPage}
                                     navigate={navigate}
                                     dateLabel="Following since"
                                 />
@@ -461,250 +462,5 @@ export default function PublicProfile() {
                 </section>
             </div>
         </main>
-    );
-}
-
-/* ================================================================
-   POST COLLECTION
-================================================================ */
-
-function PostCollection({
-    eyebrow,
-    title,
-    description,
-    emptyIcon,
-    emptyTitle,
-    emptyDescription,
-    posts,
-    onNavigate,
-    formatDate,
-    dateKey,
-    author,
-}: any) {
-    if (!posts || posts.length === 0) {
-        return (
-            <div className="border-b border-border/60 py-24 text-center sm:py-28">
-                <div className="mx-auto mb-6 flex size-12 items-center justify-center rounded-full border border-border bg-card text-primary">
-                    {emptyIcon}
-                </div>
-
-                <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted-foreground">
-                    {eyebrow}
-                </p>
-
-                <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight">
-                    {emptyTitle}
-                </h2>
-
-                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                    {emptyDescription}
-                </p>
-            </div>
-        );
-    }
-
-    return (
-        <section>
-            <div className="flex flex-col justify-between gap-4 border-b border-border/60 py-7 sm:flex-row sm:items-end">
-                <div>
-                    <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
-                        {eyebrow}
-                    </p>
-
-                    <h2 className="mt-2 font-serif text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-                        {title}
-                    </h2>
-                </div>
-
-                <p className="max-w-xs text-xs leading-5 text-muted-foreground sm:text-right">
-                    {description}
-                </p>
-            </div>
-
-            <div className="divide-y divide-border/60">
-                {posts.map((post: any) => (
-                    <article
-                        key={post.id}
-                        onClick={() =>
-                            onNavigate(`/app/${post.id}`)
-                        }
-                        className="group relative cursor-pointer py-7 sm:py-8"
-                    >
-                        <div className="absolute inset-y-3 -inset-x-4 -z-10 rounded-2xl bg-primary/[0.025] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                        <div className="flex gap-5 sm:gap-8">
-                            <div className="min-w-0 flex-1">
-                                {/* Author info */}
-                                <div className="mb-3 flex items-center gap-2">
-                                    <img
-                                        src={author?.img || post.author?.img}
-                                        alt={author?.username || post.author?.username}
-                                        className="size-6 rounded-full object-cover ring-1 ring-border"
-                                    />
-
-                                    <span className="text-[10px] font-semibold text-foreground">
-                                        {author?.username || post.author?.username}
-                                    </span>
-
-                                    <span className="text-muted-foreground/35">
-                                        ·
-                                    </span>
-
-                                    <span className="text-[9px] font-mono text-muted-foreground">
-                                        {formatDate(
-                                            post[dateKey]
-                                        )}
-                                    </span>
-                                </div>
-
-                                <h3 className="font-serif text-xl font-semibold leading-[1.15] tracking-[-0.02em] transition-colors group-hover:text-primary sm:text-2xl">
-                                    {post.title}
-                                </h3>
-
-                                <p className="mt-2.5 max-w-2xl line-clamp-2 text-sm leading-6 text-muted-foreground">
-                                    {post.paragraph}
-                                </p>
-
-                                <div className="mt-4 flex items-center gap-4">
-                                    <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                                        <span className="inline-flex items-center gap-1">
-                                            <Heart size={11} className="text-muted-foreground/60" />
-                                            {post.likes || 0}
-                                        </span>
-
-                                        <span className="inline-flex items-center gap-1">
-                                            <MessageCircle size={11} className="text-muted-foreground/60" />
-                                            {post.comments || 0}
-                                        </span>
-                                    </div>
-
-                                    {post.tags?.slice(0, 2).map((tag: string) => (
-                                        <span
-                                            key={tag}
-                                            className="rounded-full bg-muted/70 px-2.5 py-1 text-[9px] font-medium text-muted-foreground"
-                                        >
-                                            #{tag}
-                                        </span>
-                                    ))}
-
-                                    <span className="ml-auto hidden items-center gap-1 text-[9px] font-mono uppercase tracking-[0.16em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
-                                        Read
-                                        <ArrowUpRight size={11} />
-                                    </span>
-                                </div>
-                            </div>
-
-                            {post.img && (
-                                <div className="relative mt-1 hidden h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-muted sm:block sm:h-28 sm:w-40">
-                                    <img
-                                        src={post.img}
-                                        alt=""
-                                        className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </article>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-/* ================================================================
-   PEOPLE COLLECTION
-================================================================ */
-
-function PeopleCollection({
-    eyebrow,
-    title,
-    description,
-    emptyIcon,
-    emptyTitle,
-    emptyDescription,
-    people,
-    navigate,
-    dateLabel,
-}: any) {
-    if (!people || people.length === 0) {
-        return (
-            <div className="border-b border-border/60 py-24 text-center sm:py-28">
-                <div className="mx-auto mb-6 flex size-12 items-center justify-center rounded-full border border-border bg-card text-primary">
-                    {emptyIcon}
-                </div>
-
-                <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted-foreground">
-                    {eyebrow}
-                </p>
-
-                <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight">
-                    {emptyTitle}
-                </h2>
-
-                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                    {emptyDescription}
-                </p>
-            </div>
-        );
-    }
-
-    return (
-        <section>
-            <div className="flex flex-col justify-between gap-4 border-b border-border/60 py-7 sm:flex-row sm:items-end">
-                <div>
-                    <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.26em] text-primary">
-                        {eyebrow}
-                    </p>
-
-                    <h2 className="mt-2 font-serif text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-                        {title}
-                    </h2>
-                </div>
-
-                <p className="max-w-xs text-xs leading-5 text-muted-foreground sm:text-right">
-                    {description}
-                </p>
-            </div>
-
-            <div className="divide-y divide-border/60">
-                {people.map((person: any) => (
-                    <button
-                        key={person.id}
-                        onClick={() =>
-                            navigate(`/app/profile/${person.id}`)
-                        }
-                        className="group flex w-full items-center gap-4 py-6 text-left transition-all"
-                    >
-                        <img
-                            src={person.img}
-                            alt={person.username}
-                            className="size-11 shrink-0 rounded-full object-cover ring-1 ring-border transition-all group-hover:ring-primary/40"
-                        />
-
-                        <div className="min-w-0 flex-1">
-                            <h3 className="font-serif text-lg font-semibold tracking-tight transition-colors group-hover:text-primary">
-                                {person.username}
-                            </h3>
-
-                            <p className="mt-1 text-[10px] font-mono text-muted-foreground">
-                                {dateLabel}{" "}
-                                {new Date(
-                                    person.followedOn || person.followingAt || person.createdAt
-                                ).toLocaleDateString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                    year: "numeric",
-                                })}
-                            </p>
-                        </div>
-
-                        <span className="hidden items-center gap-1 text-[9px] font-mono uppercase tracking-[0.16em] text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
-                            Visit
-                            <ArrowUpRight size={11} />
-                        </span>
-                    </button>
-                ))}
-            </div>
-        </section>
     );
 }

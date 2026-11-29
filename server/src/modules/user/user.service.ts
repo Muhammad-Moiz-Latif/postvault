@@ -1,60 +1,87 @@
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { UserTable } from '../../db/schema/users';
 import { and, eq, sql } from 'drizzle-orm';
+import { db } from '../../db';
+import { UserTable } from '../../db/schema/users';
 import { FollowUserTable } from '../../db/schema/follow.user';
+import { toOffsetPage } from '../../utils/pagination';
 
-const db = drizzle(process.env.DATABASE_URL!);
+const likeCountOf = sql`(SELECT COUNT(*)::int FROM likepost lp WHERE lp."postId" = p.id)`;
+const commentCountOf = sql`(SELECT COUNT(*)::int FROM comments c WHERE c."postId" = p.id)`;
 
+export type MyPostsStatus = 'ALL' | 'DRAFT' | 'PUBLISHED';
 
 export const userService = {
 
-    async verifyUser(id: string) {
-        const users = await db.select().from(UserTable).where(eq(
-            UserTable.id, id
-        )).limit(1);
-
-        const user = users[0];
+    async userExists(id: string) {
+        const [user] = await db.select({ id: UserTable.id })
+            .from(UserTable)
+            .where(eq(UserTable.id, id))
+            .limit(1);
 
         return user;
     },
 
-    async getUserPosts(userId: string) {
-        const posts = await db.execute(sql`
-                SELECT 
-                    p.id,
-                    p.title,
-                    p.paragraph,
-                    p.img,
-                    p.tags,
-                    p.status,
-                    p."createdAt",
-                    p."updatedAt",
-                    p."publishedAt",
-                    (
-                        SELECT COUNT(*) FROM comments c WHERE
-                        c."postId" = p.id
-                    ) AS comments,
-                    (
-                        SELECT COUNT(*) FROM likepost lp where
-                        lp."postId" = p.id
-                    ) AS likes,
-                    EXISTS (
-                        SELECT 1 FROM likepost lp WHERE
-                        lp."authorId" = ${userId} 
-                        AND lp."postId" = p.id
-                    ) AS likedbyme,
-                    EXISTS (
-                        SELECT 1 FROM saved_posts sp WHERE
-                        sp."userId" = ${userId}
-                        AND sp."postId" = p.id
-                    ) AS savedbyme
-                    FROM posts p WHERE p."authorId" = ${userId} ORDER BY p."createdAt" ASC
-            `);
+    // ---- the signed-in user's own posts (keyset paginated) ----
 
-        return posts.rows;
+    async getUserPosts(userId: string, status: MyPostsStatus, limit: number, cursor?: string) {
+        const statusFilter = status === 'ALL' ? sql`` : sql`AND p.status = ${status}`;
+        const cursorFilter = cursor
+            ? sql`AND (p."createdAt", p.id) < (SELECT c."createdAt", c.id FROM posts c WHERE c.id = ${cursor} AND c."authorId" = ${userId})`
+            : sql``;
+
+        const result = await db.execute(sql`
+            SELECT
+                p.id,
+                p.title,
+                p.paragraph,
+                p.img,
+                p.tags,
+                p.status,
+                p."createdAt",
+                p."updatedAt",
+                p."publishedAt",
+                ${commentCountOf} AS comments,
+                ${likeCountOf} AS likes,
+                EXISTS (
+                    SELECT 1 FROM likepost lp
+                    WHERE lp."authorId" = ${userId} AND lp."postId" = p.id
+                ) AS likedbyme,
+                EXISTS (
+                    SELECT 1 FROM saved_posts sp
+                    WHERE sp."userId" = ${userId} AND sp."postId" = p.id
+                ) AS savedbyme
+            FROM posts p
+            WHERE p."authorId" = ${userId} ${statusFilter} ${cursorFilter}
+            ORDER BY p."createdAt" DESC NULLS LAST, p.id DESC NULLS LAST
+            LIMIT ${limit + 1}
+        `);
+
+        const hasMore = result.rows.length > limit;
+        const posts = hasMore ? result.rows.slice(0, limit) : result.rows;
+        const nextCursor = hasMore ? (posts[posts.length - 1].id as string) : null;
+
+        return { posts, nextCursor, hasMore };
     },
 
-    async getUserProfile(userId: string) {
+    // Totals for the "my posts" header. Computed in SQL over ALL of the user's
+    // posts so they stay correct no matter how many pages the client has loaded.
+    async getUserPostStats(userId: string) {
+        const result = await db.execute(sql`
+            SELECT
+                COUNT(*)::int AS total,
+                (COUNT(*) FILTER (WHERE p.status = 'PUBLISHED'))::int AS published,
+                (COUNT(*) FILTER (WHERE p.status = 'DRAFT'))::int AS drafts,
+                COALESCE(SUM(${likeCountOf}), 0)::int AS "totalLikes",
+                COALESCE(SUM(${commentCountOf}), 0)::int AS "totalComments"
+            FROM posts p
+            WHERE p."authorId" = ${userId}
+        `);
+
+        return result.rows[0];
+    },
+
+    // ---- profile: a slim header + counts; the lists have their own endpoints ----
+
+    async getUserProfile(userId: string, viewerId: string) {
         const result = await db.execute(sql`
             SELECT
                 u.id,
@@ -63,241 +90,136 @@ export const userService = {
                 u.img,
                 u."createdAt",
 
-                -- the people you follow
-                COALESCE (
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'id', fu.id,
-                                'username', fu.username,
-                                'img', fu.img,
-                                'followedOn', f."createdAt"
-                            )
-                        ) FROM follows f
-                          JOIN users fu ON
-                          f."followingId" = fu.id WHERE
-                          f."followerId" = ${userId}
-                    ), '[]' :: json
-                ) AS followings,
-
-                -- the people who follow you
-                COALESCE (
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'id', fu.id,
-                                'username', fu.username,
-                                'img', fu.img,
-                                'followedOn', f."createdAt"
-                            )
-                        ) FROM follows f
-                          JOIN users fu ON
-                          f."followerId" = fu.id WHERE
-                          f."followingId" = ${userId}
-                    ), '[]' :: json
-                ) AS followers,
-
+                -- does the VIEWER follow this profile?
                 EXISTS (
-                    SELECT 1
-                    FROM follows f
-                    WHERE f."followerId" = ${userId}
-                ) as followedbyme,
+                    SELECT 1 FROM follows f
+                    WHERE f."followerId" = ${viewerId} AND f."followingId" = u.id
+                ) AS followedbyme,
 
-                -- liked posts
-                COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'id', p.id,
-                                'title', p.title,
-                                'paragraph', p.paragraph,
-                                'img', p.img,
-                                'likedAt', lp."createdAt"
-                            )
-                        )
-                        FROM likepost lp
-                        JOIN posts p ON p.id = lp."postId"
-                        WHERE lp."authorId" = u.id
-                    ),
-                    '[]'::json
-                ) AS liked_posts,
-
-                -- liked comments
-                COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'id', c.id,
-                                'text', c.text,
-                                'likedAt', lc."createdAt",
-                                'author', (
-                                    json_build_object (
-                                        'id', cu.id,
-                                        'username', cu.username,
-                                        'img', cu.img
-                                    )
-                                )
-                            )
-                        )
-                        FROM likecomment lc
-                        JOIN comments c ON c.id = lc."commentId"
-                        JOIN users cu ON c."authorId" = cu.id
-                        WHERE lc."authorId" = u.id
-                    ),
-                    '[]'::json
-                ) AS liked_comments,
-
-                COALESCE (
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'id', p.id,
-                                'title', p.title,
-                                'paragraph', p.paragraph,
-                                'img', p.img,
-                                'tags', p.tags,
-                                'publishedAt', p."publishedAt",
-                                'likes', (
-                                    SELECT COUNT(*)
-                                    FROM likepost lp 
-                                    WHERE lp."postId" = p.id
-                                ),
-                                'comments', (
-                                    SELECT COUNT(*)
-                                    FROM comments c
-                                    WHERE c."postId" = p.id
-                                )
-                            )
-                        ) FROM posts p 
-                          WHERE p."authorId" = ${userId}
-                          AND p.status = 'PUBLISHED'
-                    ),'[]' :: json
-                ) AS posts,
-
-                -- saved posts
-                COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'id', p.id,
-                                'img', p.img,
-                                'paragraph', p.paragraph,
-                                'title', p.title,
-                                'publishedAt', p."publishedAt",
-                                'author', (
-                                    json_build_object(
-                                        'id' , au.id,
-                                        'username' , au.username,
-                                        'img' , au.img
-                                    )
-                                )
-                            )
-                        ) FROM saved_posts sp
-                          JOIN posts p ON
-                          sp."postId" = p.id
-                          JOIN users au ON
-                          p."authorId" = au.id 
-                          WHERE  sp."userId" = u.id
-                    ), '[]'::json
-                ) AS saved_posts
+                json_build_object(
+                    'followers', (SELECT COUNT(*)::int FROM follows f WHERE f."followingId" = u.id),
+                    'followings', (SELECT COUNT(*)::int FROM follows f WHERE f."followerId" = u.id),
+                    'posts', (SELECT COUNT(*)::int FROM posts p
+                              WHERE p."authorId" = u.id AND p.status = 'PUBLISHED'),
+                    'likedPosts', (SELECT COUNT(*)::int FROM likepost lp
+                                   JOIN posts p ON p.id = lp."postId"
+                                   WHERE lp."authorId" = u.id AND p.status = 'PUBLISHED'),
+                    'savedPosts', (SELECT COUNT(*)::int FROM saved_posts sp
+                                   WHERE sp."userId" = u.id),
+                    'totalLikes', (SELECT COUNT(*)::int FROM likepost lp
+                                   JOIN posts p ON p.id = lp."postId"
+                                   WHERE p."authorId" = u.id AND p.status = 'PUBLISHED'),
+                    'totalComments', (SELECT COUNT(*)::int FROM comments c
+                                      JOIN posts p ON p.id = c."postId"
+                                      WHERE p."authorId" = u.id AND p.status = 'PUBLISHED')
+                ) AS counts
 
             FROM users u
-            WHERE u.id = ${userId};          
-            `);
+            WHERE u.id = ${userId}
+        `);
 
         return result.rows[0] || null;
     },
 
-    async SavedPosts(userId: string) {
-        const posts = await db.execute(sql`
-        SELECT
-            p.id,
-            p.title,
-            p.paragraph,
-            p.img,
-            p.tags,
-            p."publishedAt",
-
-            json_build_object(
-                'id', sa.id,
-                'username', sa.username,
-                'img', sa.img
-            ) AS author,
-
-            EXISTS (
-                SELECT 1 FROM saved_posts sp
-                WHERE sp."userId" = ${userId} 
-                AND sp."postId" = p.id
-            ) AS "savedByMe",
-
-            (SELECT COUNT(*) FROM likepost lp 
-             WHERE lp."postId" = p.id
-            ) AS likes,
-
-            (SELECT COUNT(*) FROM comments c 
-             WHERE c."postId" = p.id
-            ) AS comments
-        
-        FROM saved_posts sp 
-        JOIN posts p ON sp."postId" = p.id 
-        JOIN users sa ON sa.id = p."authorId" 
-        WHERE sp."userId" = ${userId}
-    `);
-
-        return posts.rows;
-    },
-
-    async isFollowing(userId: string) {
-        const [following] = await db.select().from(FollowUserTable).where(eq(
-            FollowUserTable.followerId, userId
-        ));
-
-        return following;
-    },
-
-    async UnFollowedUser(userId: string, followingId: string) {
-        const [unfollowed] = await db.delete(FollowUserTable).where(and(
-            eq(FollowUserTable.followerId, userId),
-            eq(FollowUserTable.followingId, followingId)
-        )).returning();
-
-        return unfollowed;
-    },
-
-    async FollowUser(userId: string, followingId: string) {
-        const [followed] = await db.insert(FollowUserTable).values({
-            followerId: userId,
-            followingId
-        }).returning();
-
-        return followed;
-    },
-
-    async getFollowers(userId: string) {
-        const followers = await db.execute(sql`
+    async getProfilePosts(userId: string, limit: number, offset: number) {
+        const result = await db.execute(sql`
             SELECT
-                my.id,
-                my.img,
-                my.username,
-                my.email
-            FROM users my JOIN follows f ON
-            my.id = f."followerId" WHERE f."followingId" = ${userId}
-            `);
-        return followers.rows;
-    },
-
-    async myFollowings(userId: string) {
-        const followings = await db.execute(sql`
-                SELECT
-                    my.id,
-                    my.img,
-                    my.username,
-                    my.email
-                FROM users my JOIN follows f ON
-                    my.id = f."followingId" WHERE f."followerId" = ${userId}
+                p.id,
+                p.title,
+                p.paragraph,
+                p.img,
+                p.tags,
+                p."publishedAt",
+                ${likeCountOf} AS likes,
+                ${commentCountOf} AS comments
+            FROM posts p
+            WHERE p."authorId" = ${userId} AND p.status = 'PUBLISHED'
+            ORDER BY p."publishedAt" DESC NULLS LAST, p.id DESC
+            LIMIT ${limit + 1} OFFSET ${offset}
         `);
 
-        return followings.rows;
-    }
+        return toOffsetPage(result.rows, limit, offset);
+    },
+
+    async getLikedPosts(userId: string, limit: number, offset: number) {
+        const result = await db.execute(sql`
+            SELECT
+                p.id,
+                p.title,
+                p.paragraph,
+                p.img,
+                p.tags,
+                p."publishedAt",
+                lp."createdAt" AS "likedAt",
+                ${likeCountOf} AS likes,
+                ${commentCountOf} AS comments,
+                json_build_object(
+                    'id', au.id,
+                    'username', au.username,
+                    'img', au.img
+                ) AS author
+            FROM likepost lp
+            JOIN posts p ON p.id = lp."postId"
+            JOIN users au ON au.id = p."authorId"
+            WHERE lp."authorId" = ${userId} AND p.status = 'PUBLISHED'
+            ORDER BY lp."createdAt" DESC, p.id DESC
+            LIMIT ${limit + 1} OFFSET ${offset}
+        `);
+
+        return toOffsetPage(result.rows, limit, offset);
+    },
+
+    // ---- follows ----
+
+    // Atomic toggle: removes the follow if it exists, otherwise creates it.
+    async toggleFollow(userId: string, followingId: string): Promise<'Followed' | 'Unfollowed'> {
+        const removed = await db.delete(FollowUserTable).where(and(
+            eq(FollowUserTable.followerId, userId),
+            eq(FollowUserTable.followingId, followingId)
+        )).returning({ followingId: FollowUserTable.followingId });
+
+        if (removed.length > 0) return 'Unfollowed';
+
+        await db.insert(FollowUserTable).values({
+            followerId: userId,
+            followingId
+        }).onConflictDoNothing();
+
+        return 'Followed';
+    },
+
+    async getFollowers(userId: string, limit: number, offset: number) {
+        const result = await db.execute(sql`
+            SELECT
+                u.id,
+                u.username,
+                u.img,
+                f."createdAt" AS "followedOn"
+            FROM follows f
+            JOIN users u ON u.id = f."followerId"
+            WHERE f."followingId" = ${userId}
+            ORDER BY f."createdAt" DESC, u.id
+            LIMIT ${limit + 1} OFFSET ${offset}
+        `);
+
+        return toOffsetPage(result.rows, limit, offset);
+    },
+
+    async getFollowings(userId: string, limit: number, offset: number) {
+        const result = await db.execute(sql`
+            SELECT
+                u.id,
+                u.username,
+                u.img,
+                f."createdAt" AS "followedOn"
+            FROM follows f
+            JOIN users u ON u.id = f."followingId"
+            WHERE f."followerId" = ${userId}
+            ORDER BY f."createdAt" DESC, u.id
+            LIMIT ${limit + 1} OFFSET ${offset}
+        `);
+
+        return toOffsetPage(result.rows, limit, offset);
+    },
 
 };

@@ -69,6 +69,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
             {
                 onSuccess: () => {
                     queryClient.invalidateQueries({ queryKey: ["post", postId] });
+                    queryClient.invalidateQueries({ queryKey: ["post-comments", postId] });
                     setReplyText("");
                     setIsReplying(false);
                     toast.success("Reply published");
@@ -117,7 +118,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
     return (
         <div className={depth > 0 ? "ml-5 sm:ml-12 pl-4 sm:pl-6 border-l border-primary/20" : ""}>
             <div className="flex gap-3.5">
-                <img
+                <img loading="lazy" decoding="async"
                     src={comment.author.img}
                     alt={comment.author.username}
                     className="size-9 sm:size-10 rounded-full object-cover shrink-0 ring-1 ring-border"
@@ -281,7 +282,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
 
                     {comment.replies?.length > 0 && (
                         <div className="mt-6 space-y-6">
-                            {comment.replies.map((reply: any) => (
+                            {comment.replies.map((reply) => (
                                 <Comment
                                     key={reply.id}
                                     comment={reply}
