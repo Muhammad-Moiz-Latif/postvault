@@ -1,15 +1,19 @@
+import 'dotenv/config';
 import { Router } from 'express';
+import passport from "passport";
 import { authController } from './auth.controller';
 import { upload } from '../../middleware/multer';
-import passport from "passport";
-
-
+import { validate, uuidParams } from '../../utils/validate';
+import { emailLimiter, loginLimiter, otpLimiter } from '../../middleware/rateLimit';
+import { forgotPasswordSchema, loginSchema, resetPasswordSchema, signupSchema, verifyOtpSchema } from './auth.schemas';
 
 export const router = Router();
 
-router.post('/signup', upload.single('image'), authController.createUserAccount);
+const tokenParam = validate(uuidParams('tokenId'), 'params');
 
-router.post('/verify/:tokenId', authController.verifyEmailOTP);
+router.post('/signup', emailLimiter, upload.single('image'), validate(signupSchema), authController.createUserAccount);
+
+router.post('/verify/:tokenId', otpLimiter, tokenParam, validate(verifyOtpSchema), authController.verifyEmailOTP);
 
 // Initiates Google OAuth flow
 router.get(
@@ -24,18 +28,19 @@ router.get(
     "/google/callback",
     passport.authenticate("google", {
         session: false,
-        failureRedirect: "/login?error=google_auth_failed"
+        // must point at the frontend (a relative URL would resolve against the API host)
+        failureRedirect: `${process.env.FRONTEND_URL}/auth?error=google_auth_failed`
     }),
     authController.googleAuthCallback);
 
-router.post('/resend-email-token/:tokenId', authController.resendEmailToken);
+router.post('/resend-email-token/:tokenId', emailLimiter, tokenParam, authController.resendEmailToken);
 
-router.post('/login', authController.loginUser);
+router.post('/login', loginLimiter, validate(loginSchema), authController.loginUser);
 
 router.get('/refresh', authController.verifyRefreshToken);
 
-router.post('/forgot-password', authController.forgotPassword);
+router.post('/forgot-password', emailLimiter, validate(forgotPasswordSchema), authController.forgotPassword);
 
-router.post('/reset-password', authController.resetPassword);
+router.post('/reset-password', otpLimiter, validate(resetPasswordSchema), authController.resetPassword);
 
 router.get('/logout', authController.handleLogout);
