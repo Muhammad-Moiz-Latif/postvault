@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type FormEventHandler } from "react";
+import { useEffect, useState, type ComponentProps, type FormEventHandler } from "react";
 import { useNavigate } from "react-router";
 import { ArrowLeft, Check, ImagePlus, Loader2, X } from "lucide-react";
 
@@ -17,7 +17,7 @@ type Props = {
     errorMessage: string;
     previewUrl: string;
     imageProps: ComponentProps<"input">;
-    titleProps: ComponentProps<"input">;
+    titleProps: ComponentProps<"textarea">;
     bodyProps: ComponentProps<"textarea">;
     errors: { image?: string; title?: string; paragraph?: string; tags?: string };
     tags: string[];
@@ -51,6 +51,14 @@ export function PostEditorLayout({
 }: Props) {
     const navigate = useNavigate();
     const [tagInput, setTagInput] = useState("");
+
+    // Grow the title field with its text (also covers a title pre-filled by the edit screen).
+    useEffect(() => {
+        const el = document.getElementById("story-title");
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = `${el.scrollHeight}px`;
+    }, [titleLength]);
 
     const commitTag = () => {
         const value = tagInput.trim();
@@ -153,11 +161,16 @@ export function PostEditorLayout({
                             <section className="rounded-2xl border border-border bg-card px-6 shadow-[inset_0_1px_0_var(--paper-hi),0_20px_44px_-24px_rgb(36_33_29/0.35)] sm:px-10">
                                 <div className="relative py-7">
                                     <label htmlFor="story-title" className="sr-only">Title</label>
-                                    <input
+                                    <textarea
                                         {...titleProps}
                                         id="story-title"
+                                        rows={1}
                                         placeholder="Title"
-                                        className="w-full bg-transparent font-serif text-4xl font-normal leading-[1.02] tracking-[-0.035em] outline-none placeholder:text-muted-foreground/70 sm:text-5xl lg:text-[3.5rem]"
+                                        // A title is one paragraph that wraps; Enter must not add a line break.
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter") e.preventDefault();
+                                        }}
+                                        className="block w-full resize-none overflow-hidden bg-transparent font-serif text-4xl font-normal leading-[1.02] tracking-[-0.035em] outline-none placeholder:text-muted-foreground/70 sm:text-5xl lg:text-[3.5rem]"
                                     />
                                     <span className="tnum absolute bottom-2 right-0 text-[13px] text-muted-foreground">{titleLength}/60</span>
                                 </div>
