@@ -4,6 +4,7 @@ import { InfiniteSentinel } from "../../../components/InfiniteSentinel";
 import { EmptyState } from "../../../components/PageKit";
 import { PostCard } from "../../posts/components/PostCard";
 import type { FeedPost, Person, PostAuthor } from "../../types";
+import { cld } from "../../../lib/image";
 
 // Shared by MyProfile and PublicProfile: a paginated list of stories or people.
 
@@ -112,7 +113,7 @@ export function PeopleCollection({
                         style={{ "--i": i < 8 ? i : 0 } as React.CSSProperties}
                     >
                         <img
-                            src={person.img}
+                            {...cld(person.img, { w: 48, h: 48 })}
                             alt=""
                             loading="lazy"
                             decoding="async"

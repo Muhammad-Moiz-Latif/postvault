@@ -20,6 +20,7 @@ import { useFollow } from "../../user/queries/useFollow";
 import { useAuth } from "../../../context/authContext";
 import { formatLongDate, readingTime } from "../../../lib/format";
 import { Words } from "../../../components/Fx";
+import { cld } from "../../../lib/image";
 
 export const DetailPost = () => {
     const { postId } = useParams();
@@ -186,7 +187,7 @@ export const DetailPost = () => {
                                 aria-label={`View ${post.author.username}'s profile`}
                             >
                                 <img
-                                    src={post.author.img}
+                                    {...cld(post.author.img, { w: 48, h: 48 })}
                                     alt=""
                                     className="size-12 rounded-full object-cover ring-2 ring-card shadow-[0_6px_14px_-6px_rgb(36_33_29/0.4)]"
                                 />
@@ -225,7 +226,7 @@ export const DetailPost = () => {
                 {post.img && (
                     <figure className="enter relative mx-auto -mt-2 max-w-5xl px-0 sm:px-8" style={{ "--i": 6 } as React.CSSProperties}>
                         <img
-                            src={post.img}
+                            {...cld(post.img, { w: 1024, h: 448 })}
                             alt=""
                             className="aspect-[16/8] w-full bg-muted object-cover shadow-[0_28px_56px_-24px_rgb(36_33_29/0.5)] ring-1 ring-border sm:aspect-[16/7] sm:rounded-2xl"
                         />

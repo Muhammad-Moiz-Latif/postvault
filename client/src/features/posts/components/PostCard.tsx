@@ -2,6 +2,7 @@ import { Heart, MessageCircle } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import type { FeedPost } from "../../types";
 import { formatRelativeDate, readingTime } from "../../../lib/format";
+import { cld } from "../../../lib/image";
 
 type Props = {
     post: FeedPost;
@@ -25,7 +26,7 @@ export const PostCard = ({ post, index = 0 }: Props) => {
                         <img
                             loading="lazy"
                             decoding="async"
-                            src={post.author.img}
+                            {...cld(post.author.img, { w: 28, h: 28 })}
                             alt=""
                             className="size-7 rounded-full object-cover ring-2 ring-card"
                         />
@@ -90,7 +91,7 @@ export const PostCard = ({ post, index = 0 }: Props) => {
                         <img
                             loading="lazy"
                             decoding="async"
-                            src={post.img}
+                            {...cld(post.img, { w: 216, h: 160 })}
                             alt=""
                             className="size-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.07]"
                         />

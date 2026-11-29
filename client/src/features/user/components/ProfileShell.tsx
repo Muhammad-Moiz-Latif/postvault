@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { formatLongDate } from "../../../lib/format";
+import { cld } from "../../../lib/image";
 
 type Tab<T extends string> = { id: T; label: string; count: number };
 
@@ -25,7 +26,7 @@ export function ProfileShell<T extends string>({
                 <header className="hero-wash mb-6 flex flex-col gap-6 rounded-2xl border border-border px-6 py-8 shadow-[inset_0_1px_0_var(--paper-hi),0_12px_30px_-18px_rgb(36_33_29/0.25)] sm:flex-row sm:items-center sm:justify-between sm:px-9 sm:py-10">
                     <div className="flex items-center gap-5 sm:gap-7">
                         <img
-                            src={profile.img}
+                            {...cld(profile.img, { w: 112, h: 112 })}
                             alt=""
                             className="size-20 shrink-0 rounded-full object-cover ring-4 ring-card shadow-[0_14px_28px_-10px_rgb(36_33_29/0.5)] sm:size-28"
                         />
