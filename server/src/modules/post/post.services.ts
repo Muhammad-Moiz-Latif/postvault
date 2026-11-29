@@ -258,7 +258,76 @@ export const postService = {
         return toOffsetPage(result.rows, limit, offset);
     },
 
-    // ---- single post with its whole comment tree ----
+    // One page of top-level comments (newest first), each with its replies
+    // (oldest first). Drafts are only visible to their author.
+    async getComments(postId: string, viewerId: string, limit: number, offset: number) {
+        const result = await db.execute(sql`
+            SELECT
+                c.id,
+                c.text,
+                c."createdAt",
+
+                json_build_object(
+                    'username', cu.username,
+                    'email', cu.email,
+                    'img', cu.img,
+                    'id', cu.id
+                ) AS author,
+
+                (SELECT COUNT(*)::int FROM likecomment lc WHERE lc."commentId" = c.id) AS likes,
+
+                EXISTS (
+                    SELECT 1 FROM likecomment lc
+                    WHERE lc."authorId" = ${viewerId}
+                    AND lc."commentId" = c.id
+                ) AS "likedByMe",
+
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'id', rc.id,
+                                'text', rc.text,
+                                'createdAt', rc."createdAt",
+                                'author', json_build_object(
+                                    'username', rcu.username,
+                                    'email', rcu.email,
+                                    'img', rcu.img,
+                                    'id', rcu.id
+                                ),
+                                'likes', (
+                                    SELECT COUNT(*)::int
+                                    FROM likecomment lc
+                                    WHERE lc."commentId" = rc.id
+                                ),
+                                'likedByMe', EXISTS (
+                                    SELECT 1 FROM likecomment lc
+                                    WHERE lc."authorId" = ${viewerId}
+                                    AND lc."commentId" = rc.id
+                                )
+                            ) ORDER BY rc."createdAt"
+                        )
+                        FROM comments rc
+                        JOIN users rcu ON rcu.id = rc."authorId"
+                        WHERE rc."parentId" = c.id
+                    ),
+                    '[]'::json
+                ) AS replies
+
+            FROM comments c
+            JOIN users cu ON cu.id = c."authorId"
+            JOIN posts p ON p.id = c."postId"
+            WHERE c."postId" = ${postId}
+            AND c."parentId" IS NULL
+            AND (p.status = 'PUBLISHED' OR p."authorId" = ${viewerId})
+            ORDER BY c."createdAt" DESC, c.id DESC
+            LIMIT ${limit + 1} OFFSET ${offset}
+        `);
+
+        return toOffsetPage(result.rows, limit, offset);
+    },
+
+    // ---- single post (comments are loaded separately, see getComments) ----
 
     async getPost(postId: string, viewerId: string) {
 
@@ -300,73 +369,7 @@ export const postService = {
                     AND f."followingId" = p."authorId"
                 ) AS followedbyme,
 
-                COALESCE(
-                    (
-                    SELECT json_agg(
-                        json_build_object(
-                        'id', c.id,
-                        'text', c.text,
-                        'createdAt', c."createdAt",
-                        'author', json_build_object(
-                            'username', cu.username,
-                            'email', cu.email,
-                            'img', cu.img,
-                            'id', cu.id
-                        ),
-                        'likes', (
-                            SELECT COUNT(*)::int
-                            FROM likecomment lc
-                            WHERE lc."commentId" = c.id
-                        ),
-                        'likedByMe',
-                            EXISTS (
-                            SELECT 1
-                            FROM likecomment lc
-                            WHERE lc."authorId" = ${viewerId}
-                            AND lc."commentId" = c.id
-                        ),
-                        'replies', (
-                            COALESCE(
-                                (
-                                SELECT json_agg(
-                                    json_build_object(
-                                        'id', rc.id,
-                                        'text', rc.text,
-                                        'createdAt', rc."createdAt",
-                                        'author', json_build_object(
-                                            'username', rcu.username,
-                                            'email', rcu.email,
-                                            'img', rcu.img,
-                                            'id', rcu.id
-                                         ),
-                                        'likes', (
-                                            SELECT COUNT(*)::int
-                                            FROM likecomment lc
-                                            WHERE lc."commentId" = rc.id
-                                        ),
-                                        'likedByMe',
-                                            EXISTS (
-                                            SELECT 1
-                                            FROM likecomment lc
-                                            WHERE lc."authorId" = ${viewerId}
-                                            AND lc."commentId" = rc.id
-                                        )
-                                    ) ORDER BY rc."createdAt"
-                                ) FROM comments rc
-                                  JOIN users rcu
-                                  ON rc."authorId" = rcu.id
-                                  WHERE rc."parentId" = c.id
-                            ), '[]' :: json )
-                        )
-                        ) ORDER BY c."createdAt"
-                    )
-                    FROM comments c
-                    JOIN users cu ON cu.id = c."authorId"
-                    WHERE c."postId" = p.id
-                    AND c."parentId" IS NULL
-                    ),
-                    '[]' :: json
-                ) AS comments
+                ${commentCountOf} AS commentcount
 
             FROM posts p
             JOIN users u ON u.id = p."authorId"

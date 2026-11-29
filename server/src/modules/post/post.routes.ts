@@ -15,6 +15,8 @@ router.get('/get-saved-posts', verifyJWT, postController.getAllSavedPosts);
 
 router.get('/:postId', verifyJWT, postParam, postController.getDetailedPost);
 
+router.get('/:postId/comments', verifyJWT, postParam, postController.getComments);
+
 router.post('/create', verifyJWT, upload.single("image"), validate(createPostSchema), postController.createPost);
 
 router.post('/save/:postId', verifyJWT, postParam, postController.savePost);

@@ -69,6 +69,7 @@ export const Comment = ({ comment, depth, postId }: CommentProps) => {
             {
                 onSuccess: () => {
                     queryClient.invalidateQueries({ queryKey: ["post", postId] });
+                    queryClient.invalidateQueries({ queryKey: ["post-comments", postId] });
                     setReplyText("");
                     setIsReplying(false);
                     toast.success("Reply published");

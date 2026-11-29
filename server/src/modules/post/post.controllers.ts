@@ -99,6 +99,19 @@ export const postController = {
         });
     },
 
+    async getComments(req: Request, res: Response) {
+        const limit = parseLimit(req.query.limit, 15, 30);
+        const offset = parseOffset(req.query.offset);
+
+        const page = await postService.getComments(req.params.postId as string, req.user!.id, limit, offset);
+
+        return res.status(200).json({
+            success: true,
+            message: "Retrieved comments successfully!!",
+            data: page
+        });
+    },
+
     async getAllPosts(req: Request, res: Response) {
         const cursor = req.query.cursor;
 

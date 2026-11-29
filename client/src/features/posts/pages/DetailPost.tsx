@@ -14,6 +14,7 @@ import {
     Sparkles,
 } from "lucide-react";
 import { useComment } from "../queries/useComment";
+import { useComments } from "../queries/useComments";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Comment } from "../components/Comment";
@@ -28,6 +29,12 @@ export const DetailPost = () => {
     const queryClient = useQueryClient();
 
     const { data, isSuccess, isPending } = useDetailedPost(postId || "");
+    const {
+        comments,
+        hasNextPage: hasMoreComments,
+        fetchNextPage: loadMoreComments,
+        isFetchingNextPage: loadingMoreComments,
+    } = useComments(postId || "");
     const [commentText, setCommentText] = useState("");
 
     const { mutate: CommentOnPost, isPending: loadingComment } = useComment();
@@ -72,6 +79,7 @@ export const DetailPost = () => {
             {
                 onSuccess: () => {
                     queryClient.invalidateQueries({ queryKey: ["post", postId] });
+                    queryClient.invalidateQueries({ queryKey: ["post-comments", postId] });
                     queryClient.invalidateQueries({ queryKey: ["all-posts"] });
                     setCommentText("");
                     toast.success("Response published");
@@ -336,7 +344,7 @@ export const DetailPost = () => {
                                     />
                                 </span>
                                 <span className="text-xs font-sans font-semibold text-muted-foreground">
-                                    {post.comments.length}
+                                    {post.commentcount}
                                 </span>
                             </div>
                         </div>
@@ -359,7 +367,7 @@ export const DetailPost = () => {
                             </h2>
                         </div>
                         <span className="text-xs font-mono text-muted-foreground">
-                            {post.comments.length.toString().padStart(2, "0")}
+                            {post.commentcount.toString().padStart(2, "0")}
                         </span>
                     </div>
 
@@ -393,19 +401,34 @@ export const DetailPost = () => {
                         </div>
                     </div>
 
-                    {post.comments.length > 0 ? (
-                        <div className="divide-y divide-border/60">
-                            {post.comments.map((comment) => (
-                                <div key={comment.id} className="py-7 first:pt-0 last:pb-0">
-                                    <Comment
-                                        comment={comment}
-                                        depth={0}
-                                        postId={postId!}
-                                    />
+                    {comments.length > 0 ? (
+                        <>
+                            <div className="divide-y divide-border/60">
+                                {comments.map((comment) => (
+                                    <div key={comment.id} className="py-7 first:pt-0 last:pb-0">
+                                        <Comment
+                                            comment={comment}
+                                            depth={0}
+                                            postId={postId!}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+
+                            {hasMoreComments && (
+                                <div className="mt-8 flex justify-center">
+                                    <button
+                                        onClick={() => loadMoreComments()}
+                                        disabled={loadingMoreComments}
+                                        className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted disabled:opacity-60"
+                                    >
+                                        {loadingMoreComments && <Loader2 size={14} className="animate-spin" aria-hidden />}
+                                        Show more responses
+                                    </button>
                                 </div>
-                            ))}
-                        </div>
-                    ) : (
+                            )}
+                        </>
+                    ) : post.commentcount > 0 ? null : (
                         <div className="py-16 text-center border-t border-border/60">
                             <div className="mx-auto mb-5 size-12 rounded-full bg-muted flex items-center justify-center">
                                 <MessageCircle

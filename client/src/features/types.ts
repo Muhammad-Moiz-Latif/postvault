@@ -89,8 +89,10 @@ export type DetailedPostResponse = ApiResponse<{
     likedbyme: boolean,
     savedbyme: boolean,
     followedbyme: boolean,
-    comments: CommentsinDetailedPost[]
+    commentcount: number
 }>;
+
+export type CommentsPageResponse = OffsetPageResponse<CommentsinDetailedPost>;
 
 export type LikeUnlikePostResponse = ApiResponse<null>;
 

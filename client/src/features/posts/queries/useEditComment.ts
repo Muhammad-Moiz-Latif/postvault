@@ -6,7 +6,7 @@ export function useEditComment(postId: string) {
     return useMutation({
         mutationFn: EditComment,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['post', postId] })
+            queryClient.invalidateQueries({ queryKey: ['post-comments', postId] })
         }
     })
 }
